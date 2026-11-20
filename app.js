@@ -57,6 +57,9 @@ document.getElementById("dmGroups").innerHTML = DM_GROUPS.map((g, i) =>
   `<div class="sub-title">${g.title}</div><div class="doc-shelf" id="dmShelf${i}"></div>`
 ).join("");
 DM_GROUPS.forEach((g, i) => renderLinkShelf(`dmShelf${i}`, g.items));
+
+/* ---- 迷你卡 ---- */
+renderLinkShelf("miniLinksShelf", MINI_LINKS);
 renderLinkShelf("commonLinksShelf", COMMON_LINKS);
 
 /* ---- 收合區塊（技術資料／產品 DM／常用連結） ---- */

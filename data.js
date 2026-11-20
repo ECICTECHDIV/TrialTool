@@ -81,6 +81,18 @@ const DM_GROUPS = [
   }
 ];
 
+/* ---- 迷你卡（點開時才下載，不預先快取） ---- */
+const MINI_LINKS = [
+  { url: "./mini-everzol.pdf", label: "Everzol" },
+  { url: "./mini-everzol-lf-lx-cs-ed.pdf", label: "Everzol LF／LX／CS／FC／ED" },
+  { url: "./mini-everzol-cpb-continuous.pdf", label: "Everzol 冷壓染與連續染色" },
+  { url: "./mini-everzol-erc.pdf", label: "Everzol ERC" },
+  { url: "./mini-evercion-he-esl.pdf", label: "Evercion H-E／ESL" },
+  { url: "./mini-evercion-p.pdf", label: "Evercion P" },
+  { url: "./mini-everdirect.pdf", label: "Everdirect" },
+  { url: "./mini-evertex.pdf", label: "Evertex 助劑" }
+];
+
 /* ---- 常用連結 ---- */
 const COMMON_LINKS = [
   { url: "https://cse.ecic.com.tw/", label: "CSE 色彩查詢系統（需登入）", icon: "search", external: true },
