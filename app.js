@@ -301,12 +301,11 @@ async function refreshOffline(){
     if(hit) n++;
   }));
   if(downloading) return;
-  document.getElementById("offlineStatus").textContent = `離線可用 ${n}/${links.length}`;
-  const btn = document.getElementById("offlineBtn");
   const all = n === links.length;
-  btn.textContent = all ? "已全部下載" : "全部下載";
-  btn.disabled = all;
-  btn.classList.toggle("done", all);
+  document.getElementById("offlineStatus").textContent = all ? `✓ 已離線 ${n}/${links.length}` : `離線 ${n}/${links.length}`;
+  bar.classList.toggle("complete", all);
+  bar.classList.toggle("partial", !all && n > 0);
+  document.getElementById("offlineBtn").hidden = all;
 }
 
 let downloading = false;
@@ -315,7 +314,7 @@ async function downloadAll(){
   downloading = true;
   const btn = document.getElementById("offlineBtn");
   const status = document.getElementById("offlineStatus");
-  btn.disabled = true;
+  btn.hidden = true;
   // 請瀏覽器把這些檔案當成重要資料，空間不足時不要自動清掉
   try{ if(navigator.storage && navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
 
@@ -326,7 +325,7 @@ async function downloadAll(){
 
   let ok = 0, fail = 0;
   for(const k of todo){
-    status.textContent = `下載中 ${ok + fail + 1}/${todo.length}…`;
+    status.textContent = `下載中 ${ok + fail + 1}/${todo.length}…`;   // 標題列空間小，只顯示進度
     try{
       const res = await fetch(k, { cache: "no-cache" });
       if(!res.ok) throw new Error(res.status);

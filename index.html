@@ -184,21 +184,22 @@
   .search-box.has-text .search-clear{display:block;}
   .search-hint{font-size:.76rem;color:var(--ink-soft);margin:0 4px 10px;min-height:1.1em;}
 
-  /* 離線下載列：顯示幾份已存在手機、一鍵全部下載 */
-  .offline-bar{
-    display:flex;align-items:center;justify-content:space-between;gap:10px;
-    margin:0 0 12px;padding:10px 10px 10px 14px;
-    background:var(--surface);border:1px solid var(--border);border-radius:12px;
-  }
+  /* 文件資料標題列右側：離線狀態 + 全部下載 */
+  .docs-head{justify-content:space-between;align-items:center;}
+  .offline-bar{display:flex;align-items:center;gap:8px;}
   .offline-bar[hidden]{display:none;}
-  .offline-text{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--ink-soft);font-weight:600;min-width:0;}
-  .offline-dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:0 0 auto;}
+  .offline-text{display:flex;align-items:center;gap:6px;font-size:.74rem;color:var(--ink-soft);font-weight:700;white-space:nowrap;}
+  .offline-dot{width:7px;height:7px;border-radius:50%;background:var(--ink-faint);flex:0 0 auto;}
+  .offline-bar.partial .offline-dot{background:var(--ok);}
+  .offline-bar.complete .offline-text{color:var(--ok);}
+  .offline-bar.complete .offline-dot{display:none;}
   .offline-btn{
-    flex:0 0 auto;border:none;border-radius:999px;cursor:pointer;
-    background:var(--red);color:#fff;font-size:.78rem;font-weight:700;padding:8px 14px;
+    flex:0 0 auto;border:1px solid var(--red);border-radius:999px;cursor:pointer;
+    background:var(--surface);color:var(--red);font-size:.72rem;font-weight:700;padding:5px 11px;
+    white-space:nowrap;
   }
-  .offline-btn:disabled{background:#C9CDD2;cursor:default;}
-  .offline-btn.done{background:var(--ok-soft);color:var(--ok);}
+  .offline-btn:active{background:var(--red-soft);}
+  .offline-btn[hidden]{display:none;}
 
   /* 文件類型（技術手冊／產品 DM／迷你卡）：一張卡片，標頭可收合 */
   .type-block{
@@ -322,20 +323,19 @@
 
   <!-- 文件資料：搜尋框 + 技術手冊／產品 DM／迷你卡 -->
   <div class="docs-section">
-    <div class="category-title"><span class="zh">文件資料</span></div>
+    <div class="category-title docs-head">
+      <span class="zh">文件資料</span>
+      <div class="offline-bar" id="offlineBar" hidden>
+        <span class="offline-text"><span class="offline-dot"></span><span id="offlineStatus"></span></span>
+        <button type="button" class="offline-btn" id="offlineBtn">全部下載</button>
+      </div>
+    </div>
     <div class="search-box" id="searchBox">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       <input type="search" id="docSearch" placeholder="搜尋文件，例如 FC、ERC、Black" autocomplete="off" enterkeyhint="search">
       <button type="button" class="search-clear" id="searchClear" aria-label="清除">✕</button>
     </div>
     <div class="search-hint" id="searchHint"></div>
-    <div class="offline-bar" id="offlineBar" hidden>
-      <div class="offline-text">
-        <span class="offline-dot"></span>
-        <span id="offlineStatus">離線可用 0/0</span>
-      </div>
-      <button type="button" class="offline-btn" id="offlineBtn">全部下載</button>
-    </div>
     <div id="docTypes"></div>
     <div class="no-result" id="noResult">找不到符合的文件</div>
   </div>
