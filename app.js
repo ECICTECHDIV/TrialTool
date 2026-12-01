@@ -78,7 +78,7 @@ function renderDocTypes(){
       <div class="type-block" data-type="${type.key}">
         <button type="button" class="type-toggle" data-type-toggle="${type.key}">
           <span class="type-icon">${ICONS[type.icon]}</span>
-          <span class="type-text"><span class="type-name">${type.title}</span><span class="type-en">${type.en}</span></span>
+          <span class="type-text"><span class="type-name">${type.title}</span></span>
           <span class="type-count" data-count-for="${type.key}">${count}</span>
           ${ICONS.chevron}
         </button>
@@ -217,7 +217,7 @@ function renderFooter(){
   document.getElementById("siteFooter").innerHTML = `
     <a class="site-link" href="${SITE_LINK.url}" target="_blank" rel="noopener">${ICONS.globe}${SITE_LINK.label}</a>
     <div>最後更新 ${LAST_UPDATED}</div>
-    <div>© Everlight Chemical · Technical Service</div>`;
+    <div>© Everlight Chemical · Tech. Marketing &amp; Service Div.</div>`;
 }
 
 renderToolCategories();

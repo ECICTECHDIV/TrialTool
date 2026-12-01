@@ -8,21 +8,21 @@
 /* ---- 工具清單（分類 → 工具）：每排左邊放浸染類，右邊放 CPB／連續類 ---- */
 const TOOL_CATEGORIES = [
   {
-    title: "試染與配方工具", en: "Trial & Recipe",
+    title: "試染與配方工具",
     tools: [
       { name: "浸染試染工具", url: "https://ecictechdiv.github.io/Exhaust-Production/", accent: "var(--exhaust)", iconLabel: "Exhaust" },
       { name: "CPB試染工具", url: "https://ecictechdiv.github.io/CPB-Recipe-Calculator/", accent: "var(--cpb)", iconLabel: "CPB" }
     ]
   },
   {
-    title: "能耗與節能計算", en: "Energy Saving",
+    title: "能耗與節能計算",
     tools: [
       { name: "浸染能耗計算", url: "https://ecictechdiv.github.io/exhaust/", accent: "var(--dye-energy)", iconLabel: "Energy" },
       { name: "連續水洗能耗計算", url: "https://ecictechdiv.github.io/Continuous-Washing/", accent: "var(--wash-energy)", iconLabel: "Energy" }
     ]
   },
   {
-    title: "資料查詢", en: "Database",
+    title: "資料查詢",
     tools: [
       { name: "技服資料庫", url: "https://ecictechdiv.github.io/TechServiseData/", accent: "var(--tech-db)", iconLabel: "技服" },
       { name: "CSE 色彩查詢系統", url: "https://cse.ecic.com.tw/", accent: "var(--cse)", iconLabel: "CSE" }
