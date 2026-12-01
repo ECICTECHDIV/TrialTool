@@ -1,14 +1,22 @@
 /* ============================================================
- * app.js — 技術服務工具箱（入口頁）：邏輯（畫面渲染 / 收合 / PWA 註冊）
+ * app.js — 技術服務工具箱（入口頁）：邏輯（畫面渲染 / 搜尋 / 分享 / 收合 / PWA 註冊）
  * 這個檔案依賴 data.js 先載入（用到 TOOL_CATEGORIES、DOC_LINKS、
- * DM_GROUPS、COMMON_LINKS 等常數）。
+ * DM_GROUPS、MINI_LINKS、SITE_LINK、LAST_UPDATED 等常數）。
  * ============================================================ */
 
 const ICONS = {
   doc: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>`,
-  search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>`,
-  globe: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></svg>`
+  book: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5v-2z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19"/></svg>`,
+  brochure: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z"/><path d="M9 3v16M15 5v16"/></svg>`,
+  card: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M9.5 7h5M9.5 11h5M9.5 15h3"/></svg>`,
+  chevron: `<svg class="collapsible-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`,
+  globe: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></svg>`,
+  share: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>`
 };
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
 
 // 圖示框固定 56px，字太多會塞不下——依字數給不同字級，短的（CPB）維持大字好認，
 // 長的（Exhaust）自動縮小到塞得下一行，不用大家將就同一個尺寸
@@ -25,7 +33,7 @@ function iconFontSize(label){
 function renderToolCategories(){
   const container = document.getElementById("toolCategories");
   container.innerHTML = TOOL_CATEGORIES.map(cat => `
-    <div class="category-title">${cat.title}</div>
+    <div class="category-title"><span class="zh">${cat.title}</span>${cat.en ? `<span class="en">${cat.en}</span>` : ""}</div>
     <div class="tool-grid">
       ${cat.tools.map(t => `
         <a class="tool-tile" style="--accent:${t.accent}" href="${t.url}">
@@ -33,45 +41,189 @@ function renderToolCategories(){
           <div class="tile-content">
             <div class="tile-name">${t.name}</div>
           </div>
+          <span class="tile-arrow">›</span>
         </a>
       `).join("")}
     </div>
   `).join("");
 }
 
-/* ---- 渲染文件/連結列表（技術資料、常用連結共用） ---- */
-function renderLinkShelf(containerId, items){
-  const container = document.getElementById(containerId);
-  container.innerHTML = items.map(item => `
-    <a href="${item.url}" class="doc-link"${(item.external || /\.pdf$/i.test(item.url)) ? ' target="_blank" rel="noopener"' : ""}>
-      <span class="doc-icon">${ICONS[item.icon || "doc"]}</span>
-      <span class="doc-label">${item.label}</span>
-    </a>
-  `).join("");
+/* ============================================================
+ * 文件資料：技術手冊／產品 DM／迷你卡
+ * 每個文件類型是一個可收合的小標題；產品 DM 內再依品牌分組。
+ * share: true 的類型，每一列右側會有「分享」按鈕（給客戶看的資料才放）。
+ * ============================================================ */
+const DOC_TYPES = [
+  { key: "manual", title: "技術手冊", en: "Technical Manuals", icon: "book",     share: false, groups: [{ items: DOC_LINKS }] },
+  { key: "dm",     title: "產品 DM",  en: "Product Brochures", icon: "brochure", share: true,  groups: DM_GROUPS },
+  { key: "mini",   title: "迷你卡",   en: "Mini Cards",        icon: "card",     share: true,  groups: [{ items: MINI_LINKS }] }
+];
+
+function renderDocRow(item, share){
+  return `
+    <div class="doc-row" data-search="${escapeHtml(searchKey(item.label))}" data-full="${escapeHtml(normalize(item.label))}">
+      <a href="${item.url}" class="doc-link" target="_blank" rel="noopener">
+        <span class="doc-icon">PDF</span>
+        <span class="doc-label">${item.label}</span>
+      </a>
+      ${share ? `<button type="button" class="share-btn" aria-label="分享" data-url="${item.url}" data-title="${escapeHtml(item.label)}">${ICONS.share}</button>` : ""}
+    </div>`;
+}
+
+function renderDocTypes(){
+  const container = document.getElementById("docTypes");
+  container.innerHTML = DOC_TYPES.map(type => {
+    const count = type.groups.reduce((n, g) => n + g.items.length, 0);
+    return `
+      <div class="type-block" data-type="${type.key}">
+        <button type="button" class="type-toggle" data-type-toggle="${type.key}">
+          <span class="type-icon">${ICONS[type.icon]}</span>
+          <span class="type-text"><span class="type-name">${type.title}</span><span class="type-en">${type.en}</span></span>
+          <span class="type-count" data-count-for="${type.key}">${count}</span>
+          ${ICONS.chevron}
+        </button>
+        <div class="type-body" data-type-body="${type.key}" style="display:none;">
+          ${type.groups.map(g => `
+            <div class="doc-group">
+              ${g.title ? `<div class="brand-label">${g.title}</div>` : ""}
+              <div class="doc-shelf">${g.items.map(it => renderDocRow(it, type.share)).join("")}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>`;
+  }).join("");
+
+  // 小標題收合；使用者手動點的狀態記在 manualOpen，清除搜尋後還原
+  container.querySelectorAll(".type-toggle").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.typeToggle;
+      setTypeOpen(key, !manualOpen[key]);
+      manualOpen[key] = !manualOpen[key];
+    });
+  });
+
+  container.addEventListener("click", e => {
+    const btn = e.target.closest(".share-btn");
+    if(btn) shareDoc(btn.dataset.title, btn.dataset.url);
+  });
+}
+
+const manualOpen = { manual: false, dm: false, mini: false };
+
+function setTypeOpen(key, open){
+  document.querySelector(`[data-type-body="${key}"]`).style.display = open ? "block" : "none";
+  document.querySelector(`[data-type-toggle="${key}"]`).classList.toggle("open", open);
+}
+
+/* ---- 搜尋 ----
+ * 英數字：從「單字開頭」比對，打 ERC 只會找到 ERC，不會誤中 Evercion、Everclear；
+ *        可以連打多個單字（lxlf → LX & LF、everzolfc → Everzol FC）。
+ * 中文：任意位置比對（打「連續」找得到「冷壓染與連續染色」）。
+ * 一律不分大小寫，忽略空白和 ／ & - 等符號。 */
+const SEP = /[\s／\/&＆\-_.,，（）()®]+/;
+function normalize(s){
+  return String(s).toLowerCase().split(SEP).join("");
+}
+function searchKey(label){
+  // 每個單字開頭往後接起來的字串，用 | 隔開：「|everzolfc|fc」
+  const words = String(label).toLowerCase().split(SEP).filter(Boolean);
+  return "|" + words.map((w, i) => words.slice(i).join("")).join("|");
+}
+function isHit(row, q){
+  if(/[\u3400-\u9fff]/.test(q)) return row.dataset.full.includes(q);
+  return row.dataset.search.includes("|" + q);
+}
+
+function applySearch(){
+  const raw = document.getElementById("docSearch").value;
+  const q = normalize(raw);
+  document.getElementById("searchBox").classList.toggle("has-text", raw.length > 0);
+
+  let total = 0;
+  DOC_TYPES.forEach(type => {
+    const block = document.querySelector(`.type-block[data-type="${type.key}"]`);
+    let typeHits = 0;
+    block.querySelectorAll(".doc-group").forEach(group => {
+      let groupHits = 0;
+      group.querySelectorAll(".doc-row").forEach(row => {
+        const hit = !q || isHit(row, q);
+        row.style.display = hit ? "" : "none";
+        if(hit) groupHits++;
+      });
+      group.style.display = groupHits ? "" : "none";
+      typeHits += groupHits;
+    });
+    total += typeHits;
+    block.querySelector(`[data-count-for="${type.key}"]`).textContent = typeHits;
+    if(q){
+      // 搜尋中：有結果的類型自動展開，沒結果的整塊隱藏
+      block.style.display = typeHits ? "" : "none";
+      setTypeOpen(type.key, typeHits > 0);
+    }else{
+      block.style.display = "";
+      setTypeOpen(type.key, manualOpen[type.key]);
+    }
+  });
+
+  document.getElementById("noResult").style.display = (q && total === 0) ? "block" : "none";
+  document.getElementById("searchHint").textContent = q && total ? `找到 ${total} 份文件` : "";
+}
+
+function initSearch(){
+  const input = document.getElementById("docSearch");
+  input.addEventListener("input", applySearch);
+  document.getElementById("searchClear").addEventListener("click", () => {
+    input.value = "";
+    applySearch();
+    input.focus();
+  });
+}
+
+/* ---- 分享：手機用系統分享選單（LINE、Email…），電腦不支援就改成複製連結 ---- */
+async function shareDoc(title, url){
+  const fullUrl = new URL(url, location.href).href;
+  if(navigator.share){
+    try{
+      await navigator.share({ title, text: title, url: fullUrl });
+    }catch(err){
+      // 使用者自己取消分享不用提示
+      if(err && err.name !== "AbortError") copyLink(fullUrl);
+    }
+    return;
+  }
+  copyLink(fullUrl);
+}
+
+async function copyLink(text){
+  try{
+    await navigator.clipboard.writeText(text);
+    showToast("已複製連結");
+  }catch(e){
+    window.prompt("複製這個連結：", text);
+  }
+}
+
+let toastTimer = null;
+function showToast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+}
+
+/* ---- 頁尾：官網連結 + 最後更新日期 ---- */
+function renderFooter(){
+  document.getElementById("siteFooter").innerHTML = `
+    <a class="site-link" href="${SITE_LINK.url}" target="_blank" rel="noopener">${ICONS.globe}${SITE_LINK.label}</a>
+    <div>最後更新 ${LAST_UPDATED}</div>
+    <div>© Everlight Chemical · Technical Service</div>`;
 }
 
 renderToolCategories();
-renderLinkShelf("docLinksShelf", DOC_LINKS);
-/* ---- 產品 DM：依品牌分小類，每類一個列表 ---- */
-document.getElementById("dmGroups").innerHTML = DM_GROUPS.map((g, i) =>
-  `<div class="sub-title">${g.title}</div><div class="doc-shelf" id="dmShelf${i}"></div>`
-).join("");
-DM_GROUPS.forEach((g, i) => renderLinkShelf(`dmShelf${i}`, g.items));
-
-/* ---- 迷你卡 ---- */
-renderLinkShelf("miniLinksShelf", MINI_LINKS);
-renderLinkShelf("commonLinksShelf", COMMON_LINKS);
-
-/* ---- 收合區塊（技術資料／產品 DM／常用連結） ---- */
-document.querySelectorAll(".collapsible-toggle").forEach(btn=>{
-  const key = btn.dataset.toggle;
-  const body = document.querySelector(`.collapsible-body[data-body="${key}"]`);
-  btn.addEventListener("click", ()=>{
-    const willOpen = body.style.display === "none";
-    body.style.display = willOpen ? "block" : "none";
-    btn.classList.toggle("open", willOpen);
-  });
-});
+renderDocTypes();
+initSearch();
+renderFooter();
 
 /* ---- PWA：Service Worker 註冊，自動偵測新版並刷新 ---- */
 if("serviceWorker" in navigator){

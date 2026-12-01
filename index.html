@@ -25,240 +25,297 @@
   :root{
     --red:#C81E1E;
     --red-deep:#9B1717;
-    --ink:#1B2734;
-    --ink-soft:#66707C;
-    --border:#E4E7EB;
+    --red-soft:#FBEDED;
+    --ink:#18212B;
+    --ink-soft:#6B7480;
+    --ink-faint:#A3AAB3;
+    --border:#E8EAED;
     --surface:#fff;
-    --bg:#FAFAFA;
-    --cpb:#2563A6;      /* CPB 藍色（取自工具本身 theme-color） */
-    --exhaust:#1F8A7A;  /* 浸染試染 青色（取自工具本身 theme-color） */
+    --bg:#F5F6F8;
+    --shadow-sm:0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
+    --shadow-md:0 2px 4px rgba(16,24,40,.04), 0 8px 20px rgba(16,24,40,.08);
+    --radius:16px;
+
+    /* 各工具識別色 */
+    --cpb:#2563A6;          /* CPB 藍色（取自工具本身 theme-color） */
+    --exhaust:#1F8A7A;      /* 浸染試染 青色（取自工具本身 theme-color） */
     --dye-energy:#A67530;   /* 浸染能耗 - 琥珀色（避免跟紅色系的儲存/刪除圖示撞色） */
     --wash-energy:#0E7FA6;  /* 連續水洗能耗 - 藍色（取自工具圖示底色） */
     --tech-db:#57534A;      /* 技服資料庫 - 暖灰（取自資料庫本身的識別色） */
+    --cse:#4A5A73;          /* CSE 色彩查詢 - 石板藍灰 */
+
     font-size: clamp(17px, 15.7px + 0.17vw, 19px);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{height:100%;}
   body{
     margin:0;
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang TC","Noto Sans TC",sans-serif;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
     background:var(--bg);
     color:var(--ink);
     min-height:100dvh;
-    padding-top:env(safe-area-inset-top);
+    -webkit-font-smoothing:antialiased;
   }
 
+  /* ---- 頁首 ---- */
   header{
-    background:var(--red);
+    background:linear-gradient(135deg, #D02424 0%, var(--red) 45%, #A81A1A 100%);
     color:#fff;
-    padding:22px 20px 20px;
+    padding:calc(env(safe-area-inset-top) + 26px) 20px 26px;
   }
-  header h1{margin:0 0 4px;font-size:1.3rem;font-weight:800;letter-spacing:-.01em;}
-  header p{margin:0;color:rgba(255,255,255,.82);font-size:.85rem;}
+  .header-inner{max-width:720px;margin:0 auto;}
+  header .eyebrow{
+    margin:0 0 6px;
+    font-size:.68rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+    color:rgba(255,255,255,.72);
+  }
+  header h1{margin:0;font-size:1.45rem;font-weight:800;letter-spacing:.02em;}
   @media (min-width:640px){
-    header{padding:28px 24px 26px;}
-    header h1{font-size:1.6rem;}
+    header{padding:calc(env(safe-area-inset-top) + 34px) 24px 34px;}
+    header h1{font-size:1.75rem;}
   }
 
-  .shell{max-width:640px;margin:0 auto;padding:20px 16px 48px;}
-  @media (min-width:640px){
-    .shell{padding:20px 24px 48px;}
-  }
+  .shell{max-width:720px;margin:0 auto;padding:22px 16px 24px;}
+  @media (min-width:640px){ .shell{padding:28px 24px 32px;} }
 
+  /* ---- 區塊標題：中文 + 英文副標 ---- */
   .category-title{
-    font-size:0.9rem;
-    font-weight:700;
-    color:var(--ink-soft);
-    margin:20px 0 10px;
-    letter-spacing:0.02em;
+    display:flex;align-items:baseline;gap:8px;
+    margin:26px 2px 12px;
   }
-  .category-title:first-child{ margin-top:0; }
+  .category-title:first-child{margin-top:0;}
+  .category-title .zh{font-size:.95rem;font-weight:800;color:var(--ink);letter-spacing:.02em;}
+  .category-title .en{font-size:.66rem;font-weight:700;color:var(--ink-faint);letter-spacing:.12em;text-transform:uppercase;}
 
-  .tool-grid{
-    display:grid;
-    grid-template-columns:1fr;
-    gap:12px;
-  }
-
+  /* ---- 工具磚塊 ----
+   * 手機：一行兩個，圖示在上、名稱在下
+   * 電腦／平板（640px 以上）：一行兩個，圖示在左、名稱在右，右側有箭頭 */
+  .tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
   .tool-tile{
-    display:flex;
-    align-items:center;
-    gap:16px;
+    position:relative;
+    display:flex;flex-direction:column;align-items:center;
+    gap:12px;
+    padding:20px 10px 18px;
     background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow-sm);
+    text-decoration:none;color:var(--ink);
+    text-align:center;
+    overflow:hidden;
+    transition:box-shadow .2s ease, transform .15s ease, border-color .2s ease;
+  }
+  /* 底部一條細的識別色線 */
+  .tool-tile::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+    background:var(--accent);opacity:.9;
+  }
+  .tool-tile:active{transform:scale(.97);}
+  .tool-tile .tile-icon{
+    width:54px;height:54px;flex:0 0 auto;
+    border-radius:14px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--accent);
+    background-image:linear-gradient(145deg, rgba(255,255,255,.18), rgba(0,0,0,.10));
+    box-shadow:0 4px 10px -2px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 rgba(255,255,255,.25);
+    color:#fff;font-weight:800;letter-spacing:-0.02em;
+    padding:2px 3px;white-space:nowrap;overflow:hidden;
+  }
+  .tool-tile .tile-content{min-width:0;}
+  .tool-tile .tile-name{font-weight:700;font-size:.92rem;line-height:1.35;margin:0;}
+  .tool-tile .tile-arrow{display:none;}
+
+  @media (min-width:640px){
+    .tool-grid{gap:14px;}
+    .tool-tile{
+      flex-direction:row;gap:16px;
+      padding:16px 16px 16px 16px;
+      text-align:left;
+    }
+    .tool-tile::after{top:0;bottom:0;right:auto;width:3px;height:auto;}
+    .tool-tile .tile-icon{width:52px;height:52px;}
+    .tool-tile .tile-content{flex:1;}
+    .tool-tile .tile-name{font-size:1rem;}
+    .tool-tile .tile-arrow{
+      display:block;color:var(--ink-faint);font-size:1.2rem;line-height:1;
+      transition:transform .2s ease, color .2s ease;
+    }
+  }
+  @media (hover:hover){
+    .tool-tile:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);border-color:#DDE0E4;}
+    .tool-tile:hover .tile-arrow{transform:translateX(3px);color:var(--accent);}
+  }
+
+  /* ---- 文件資料 ---- */
+  .docs-section{margin-top:34px;}
+  .docs-section .category-title{margin-top:0;}
+
+  .search-box{position:relative;margin-bottom:8px;}
+  .search-box svg{
+    position:absolute;left:15px;top:50%;transform:translateY(-50%);
+    width:18px;height:18px;color:var(--ink-faint);pointer-events:none;
+    transition:color .2s;
+  }
+  .search-box input{
+    width:100%;
+    font-size:16px;               /* 16px 以上，iOS 點輸入框才不會自動放大 */
+    padding:14px 44px 14px 44px;
     border:1px solid var(--border);
     border-radius:14px;
-    padding:15px 16px;
-    text-decoration:none;
+    background:var(--surface);
     color:var(--ink);
-    border-left: 4px solid var(--accent); 
-    transition:box-shadow .15s ease, transform .1s ease;
+    box-shadow:var(--shadow-sm);
+    outline:none;
+    -webkit-appearance:none;
+    transition:border-color .2s, box-shadow .2s;
   }
-  .tool-tile:active{transform:scale(.98);}
-  
-  .tool-tile .tile-icon{
-    width:56px;
-    height:56px;
-    flex: 0 0 auto;
-    border-radius:12px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    background:var(--accent);
-    color:#fff;
-    font-weight:800;
-    font-size:.72rem;
-    letter-spacing:-0.02em;
-    padding:2px 3px;
-    text-align:center;
-    white-space:nowrap;
-    overflow:hidden;
+  .search-box input::placeholder{color:var(--ink-faint);}
+  .search-box input:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(200,30,30,.10);}
+  .search-box:focus-within svg{color:var(--red);}
+  /* 隱藏瀏覽器內建的清除 ✕，只留自己的那一個 */
+  .search-box input::-webkit-search-cancel-button{-webkit-appearance:none;display:none;}
+  .search-clear{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    width:30px;height:30px;border:none;border-radius:50%;
+    background:#EEF0F2;color:var(--ink-soft);font-size:.8rem;cursor:pointer;display:none;
   }
-  
-  .tool-tile .tile-content {
-    flex: 1;
-    text-align: left;
-  }
-  
-  .tool-tile .tile-name{font-weight:700;font-size:1.02rem;margin:0;}
+  .search-box.has-text .search-clear{display:block;}
+  .search-hint{font-size:.76rem;color:var(--ink-soft);margin:0 4px 10px;min-height:1.1em;}
 
-  .section-title{
-    display:flex;
-    align-items:baseline;
-    gap:8px;
-  }
-  .section-title h2{margin:0;font-size:.9rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.02em;}
-
-  .collapsible-section{margin-top:24px;}
-  .collapsible-toggle{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    width:100%;
-    background:none;
-    border:none;
-    padding:0;
-    cursor:pointer;
-    text-align:left;
-    color:var(--ink);
-  }
-  .collapsible-chevron{
-    font-size:.85rem;
-    color:var(--ink-soft);
-    transition:transform .2s;
-    flex:0 0 auto;
-  }
-  .collapsible-toggle.open .collapsible-chevron{transform:rotate(180deg);}
-  .collapsible-body{margin-top:10px;}
-
-  .doc-shelf{
+  /* 文件類型（技術手冊／產品 DM／迷你卡）：一張卡片，標頭可收合 */
+  .type-block{
     background:var(--surface);
     border:1px solid var(--border);
-    border-radius:12px;
+    border-radius:var(--radius);
+    box-shadow:var(--shadow-sm);
+    margin-bottom:12px;
     overflow:hidden;
   }
-  .doc-link{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    padding:14px 15px;
-    text-decoration:none;
-    color:var(--ink);
-    font-weight:600;
-    font-size:.88rem;
-    border-bottom:1px solid var(--border);
+  .type-toggle{
+    display:flex;align-items:center;gap:12px;
+    width:100%;
+    background:none;border:none;
+    padding:14px 16px;
+    cursor:pointer;color:var(--ink);text-align:left;
   }
-  .doc-link:last-child{border-bottom:none;}
-  .doc-link:active{background:var(--bg);}
-  .doc-link .doc-icon{
-    width:30px;height:30px;
-    flex:0 0 auto;
-    border-radius:8px;
-    background:#F4E4E4;
-    color:var(--red);
+  .type-icon{
+    width:36px;height:36px;flex:0 0 auto;border-radius:10px;
+    background:var(--red-soft);color:var(--red);
     display:flex;align-items:center;justify-content:center;
   }
-  .doc-link .doc-icon svg{width:16px;height:16px;}
-  .doc-link .doc-label{flex:1;line-height:1.35;}
-
-  .sub-title{
-    font-size:.8rem;
-    font-weight:700;
-    color:var(--red);
-    margin:14px 0 6px 2px;
-    letter-spacing:.02em;
+  .type-icon svg{width:19px;height:19px;}
+  .type-text{flex:1;min-width:0;}
+  .type-name{display:block;font-weight:800;font-size:.95rem;}
+  .type-en{display:block;font-size:.64rem;font-weight:700;color:var(--ink-faint);letter-spacing:.12em;text-transform:uppercase;margin-top:1px;}
+  .type-count{
+    font-size:.74rem;font-weight:700;color:var(--ink-soft);
+    background:#F0F1F3;border-radius:999px;padding:3px 10px;
   }
-  .sub-title:first-child{margin-top:0;}
+  .collapsible-chevron{
+    width:20px;height:20px;flex:0 0 auto;color:var(--ink-faint);
+    transition:transform .25s ease;
+  }
+  .type-toggle.open .collapsible-chevron{transform:rotate(180deg);}
+  .type-body{border-top:1px solid var(--border);}
 
+  /* 產品 DM 裡的品牌分類 */
+  .brand-label{
+    display:flex;align-items:center;gap:8px;
+    font-size:.7rem;font-weight:800;color:var(--ink-soft);
+    letter-spacing:.1em;text-transform:uppercase;
+    padding:14px 16px 6px;
+  }
+  .brand-label::after{content:"";flex:1;height:1px;background:var(--border);}
+
+  .doc-row{display:flex;align-items:stretch;}
+  .doc-row + .doc-row .doc-link{border-top:1px solid #F0F1F3;}
+  .doc-link{
+    flex:1;min-width:0;
+    display:flex;align-items:center;gap:12px;
+    padding:12px 16px;
+    text-decoration:none;color:var(--ink);
+    font-weight:600;font-size:.88rem;
+  }
+  .doc-link:active{background:var(--bg);}
+  @media (hover:hover){ .doc-link:hover{background:#FAFAFB;} .doc-link:hover .doc-label{color:var(--red);} }
+  .doc-icon{
+    width:28px;height:28px;flex:0 0 auto;border-radius:8px;
+    border:1px solid var(--border);color:var(--ink-soft);
+    display:flex;align-items:center;justify-content:center;
+    font-size:.5rem;font-weight:800;letter-spacing:.02em;
+  }
+  .doc-label{flex:1;line-height:1.4;transition:color .15s;}
+  .share-btn{
+    flex:0 0 auto;width:46px;margin:6px 6px 6px 0;
+    border:none;border-radius:10px;
+    background:none;color:var(--ink-faint);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .15s,color .15s;
+  }
+  .share-btn svg{width:18px;height:18px;}
+  .share-btn:active{background:var(--red-soft);color:var(--red);}
+  @media (hover:hover){ .share-btn:hover{background:var(--red-soft);color:var(--red);} }
+  .doc-group:last-child .doc-row:last-child{padding-bottom:4px;}
+
+  .no-result{
+    text-align:center;color:var(--ink-soft);font-size:.85rem;
+    padding:28px 12px;display:none;
+    background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius);
+  }
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));
+    transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;font-size:.85rem;font-weight:600;
+    padding:10px 18px;border-radius:999px;box-shadow:var(--shadow-md);
+    opacity:0;pointer-events:none;transition:all .2s;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* ---- 頁尾 ---- */
   footer{
+    max-width:720px;margin:8px auto 0;
+    padding:22px 16px calc(36px + env(safe-area-inset-bottom));
     text-align:center;
-    padding:20px 16px 40px;
-    font-size:.78rem;
-    color:var(--ink-soft);
+    font-size:.76rem;color:var(--ink-faint);line-height:1.9;
   }
+  footer .site-link{
+    display:inline-flex;align-items:center;gap:6px;
+    color:var(--ink-soft);text-decoration:none;font-weight:700;font-size:.82rem;
+    padding:7px 14px;border:1px solid var(--border);border-radius:999px;background:var(--surface);
+    margin-bottom:10px;
+  }
+  footer .site-link svg{width:14px;height:14px;}
+  @media (hover:hover){ footer .site-link:hover{color:var(--red);border-color:#E9C9C9;} }
 </style>
 </head>
 <body>
 <header>
-  <h1>技術服務工具箱</h1>
+  <div class="header-inner">
+    <p class="eyebrow">Everlight Chemical · Technical Service</p>
+    <h1>技術服務工具箱</h1>
+  </div>
 </header>
 
 <div class="shell">
   <div id="toolCategories"></div>
 
-  <!-- 參考資料 -->
-  <div class="collapsible-section">
-    <button type="button" class="collapsible-toggle" data-toggle="docs">
-      <div class="section-title">
-        <h2>技術資料</h2>
-      </div>
-      <span class="collapsible-chevron">▾</span>
-    </button>
-    <div class="collapsible-body" data-body="docs" style="display:none;">
-      <div class="doc-shelf" id="docLinksShelf"></div>
+  <!-- 文件資料：搜尋框 + 技術手冊／產品 DM／迷你卡 -->
+  <div class="docs-section">
+    <div class="category-title"><span class="zh">文件資料</span><span class="en">Documents</span></div>
+    <div class="search-box" id="searchBox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="search" id="docSearch" placeholder="搜尋文件，例如 FC、ERC、Black" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="search-clear" id="searchClear" aria-label="清除">✕</button>
     </div>
-  </div>
-
-  <!-- 產品 DM -->
-  <div class="collapsible-section">
-    <button type="button" class="collapsible-toggle" data-toggle="dm">
-      <div class="section-title">
-        <h2>產品 DM</h2>
-      </div>
-      <span class="collapsible-chevron">▾</span>
-    </button>
-    <div class="collapsible-body" data-body="dm" style="display:none;">
-      <div id="dmGroups"></div>
-    </div>
-  </div>
-
-  <!-- 迷你卡 -->
-  <div class="collapsible-section">
-    <button type="button" class="collapsible-toggle" data-toggle="mini">
-      <div class="section-title">
-        <h2>迷你卡</h2>
-      </div>
-      <span class="collapsible-chevron">▾</span>
-    </button>
-    <div class="collapsible-body" data-body="mini" style="display:none;">
-      <div class="doc-shelf" id="miniLinksShelf"></div>
-    </div>
-  </div>
-
-  <!-- 常用連結 -->
-  <div class="collapsible-section">
-    <button type="button" class="collapsible-toggle" data-toggle="links">
-      <div class="section-title">
-        <h2>常用連結</h2>
-      </div>
-      <span class="collapsible-chevron">▾</span>
-    </button>
-    <div class="collapsible-body" data-body="links" style="display:none;">
-      <div class="doc-shelf" id="commonLinksShelf"></div>
-    </div>
+    <div class="search-hint" id="searchHint"></div>
+    <div id="docTypes"></div>
+    <div class="no-result" id="noResult">找不到符合的文件</div>
   </div>
 </div>
 
-<footer>Everlight Chemical</footer>
+<footer id="siteFooter">Everlight Chemical</footer>
+<div class="toast" id="toast"></div>
 
 <script src="./data.js"></script>
 <script src="./app.js"></script>

@@ -1,35 +1,36 @@
 /* ============================================================
- * data.js — 技術服務工具箱（入口頁）：工具清單 / 參考資料連結 / 常用連結
+ * data.js — 技術服務工具箱（入口頁）：工具清單 / 文件資料 / 頁尾資訊
  * 這個檔案只放「資料」，不放邏輯。之後要新增/調整工具、參考手冊、
  * 常用連結，改這裡的陣列就好，不用去動 HTML 或 app.js。
  * 載入順序要排在 app.js 之前（app.js 會直接使用這裡定義的常數）。
  * ============================================================ */
 
-/* ---- 工具清單（分類 → 工具） ---- */
+/* ---- 工具清單（分類 → 工具）：每排左邊放浸染類，右邊放 CPB／連續類 ---- */
 const TOOL_CATEGORIES = [
   {
-    title: "試染與配方工具",
+    title: "試染與配方工具", en: "Trial & Recipe",
     tools: [
-      { name: "CPB試染工具", url: "https://ecictechdiv.github.io/CPB-Recipe-Calculator/", accent: "var(--cpb)", iconLabel: "CPB" },
-      { name: "浸染試染工具", url: "https://ecictechdiv.github.io/Exhaust-Production/", accent: "var(--exhaust)", iconLabel: "Exhaust" }
+      { name: "浸染試染工具", url: "https://ecictechdiv.github.io/Exhaust-Production/", accent: "var(--exhaust)", iconLabel: "Exhaust" },
+      { name: "CPB試染工具", url: "https://ecictechdiv.github.io/CPB-Recipe-Calculator/", accent: "var(--cpb)", iconLabel: "CPB" }
     ]
   },
   {
-    title: "能耗與節能計算",
+    title: "能耗與節能計算", en: "Energy Saving",
     tools: [
       { name: "浸染能耗計算", url: "https://ecictechdiv.github.io/exhaust/", accent: "var(--dye-energy)", iconLabel: "Energy" },
       { name: "連續水洗能耗計算", url: "https://ecictechdiv.github.io/Continuous-Washing/", accent: "var(--wash-energy)", iconLabel: "Energy" }
     ]
   },
   {
-    title: "資料查詢",
+    title: "資料查詢", en: "Database",
     tools: [
-      { name: "技服資料庫", url: "https://ecictechdiv.github.io/TechServiseData/", accent: "var(--tech-db)", iconLabel: "技服" }
+      { name: "技服資料庫", url: "https://ecictechdiv.github.io/TechServiseData/", accent: "var(--tech-db)", iconLabel: "技服" },
+      { name: "CSE 色彩查詢系統", url: "https://cse.ecic.com.tw/", accent: "var(--cse)", iconLabel: "CSE" }
     ]
   }
 ];
 
-/* ---- 技術資料（PDF 手冊） ---- */
+/* ---- 文件資料 › 技術手冊（PDF） ---- */
 const DOC_LINKS = [
   { url: "./everzol-manual.pdf", label: "Everzol 技術手冊" },
   { url: "./everzol-continuous-dyeing-manual.pdf", label: "Everzol 冷壓染與連續染色技術手冊" },
@@ -39,7 +40,7 @@ const DOC_LINKS = [
   { url: "./everacid-everset-manual.pdf", label: "Everacid／Everset 技術手冊" }
 ];
 
-/* ---- 產品 DM（依品牌分小類；點開時才下載，不預先快取） ---- */
+/* ---- 文件資料 › 產品 DM（依品牌分小類；點開時才下載，不預先快取） ---- */
 const DM_GROUPS = [
   {
     title: "Everzol",
@@ -87,7 +88,7 @@ const DM_GROUPS = [
   }
 ];
 
-/* ---- 迷你卡（點開時才下載，不預先快取） ---- */
+/* ---- 文件資料 › 迷你卡（點開時才下載，不預先快取） ---- */
 const MINI_LINKS = [
   { url: "./mini-everzol.pdf", label: "Everzol" },
   { url: "./mini-everzol-lf-lx-cs-ed.pdf", label: "Everzol LF／LX／CS／FC／ED" },
@@ -99,8 +100,6 @@ const MINI_LINKS = [
   { url: "./mini-evertex.pdf", label: "Evertex 助劑" }
 ];
 
-/* ---- 常用連結 ---- */
-const COMMON_LINKS = [
-  { url: "https://cse.ecic.com.tw/", label: "CSE 色彩查詢系統（需登入）", icon: "search", external: true },
-  { url: "https://everlight-ccbu.com/", label: "永光色料官網", icon: "globe", external: true }
-];
+/* ---- 頁尾：官網連結與最後更新日期（每次更新工具箱記得改日期） ---- */
+const SITE_LINK = { url: "https://everlight-ccbu.com/", label: "永光色料官網" };
+const LAST_UPDATED = "2026/12/01";
