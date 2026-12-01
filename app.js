@@ -308,6 +308,17 @@ async function refreshOffline(){
   document.getElementById("offlineBtn").hidden = all;
 }
 
+// 存一份 PDF：整份讀成 blob 再存，保留 ETag／Last-Modified（跟 sw.js 的 storeDoc 同格式）
+async function storeDoc(cache, key, res){
+  const blob = await res.blob();
+  const headers = { "Content-Type": "application/pdf" };
+  const etag = res.headers.get("etag");
+  const lm = res.headers.get("last-modified");
+  if(etag) headers["ETag"] = etag;
+  if(lm) headers["Last-Modified"] = lm;
+  await cache.put(key, new Response(blob, { status: 200, headers }));
+}
+
 let downloading = false;
 async function downloadAll(){
   if(downloading) return;
@@ -321,21 +332,71 @@ async function downloadAll(){
   const cache = await caches.open(DOCS_CACHE);
   const keys = [...new Set(allDocLinks().map(a => docKey(a.getAttribute("href"))))];
   const todo = [];
-  for(const k of keys){ if(!(await cache.match(k))) todo.push(k); }
+  let have = 0;
+  for(const k of keys){ if(await cache.match(k)) have++; else todo.push(k); }
 
-  let ok = 0, fail = 0;
-  for(const k of todo){
-    status.textContent = `下載中 ${ok + fail + 1}/${todo.length}…`;   // 標題列空間小，只顯示進度
-    try{
-      const res = await fetch(k, { cache: "no-cache" });
-      if(!res.ok) throw new Error(res.status);
-      await cache.put(k, res);
-      ok++;
-    }catch(e){ fail++; }
-  }
+  // 進度顯示「總數」：已存好的 + 這次下載完的。中途離開，已完成的會保留，
+  // 回來再按一次只下載剩下的，數字接著跑，不會從 0 開始。
+  const show = () => { status.textContent = `下載中 ${have}/${keys.length}…`; };
+  show();
+  let fail = 0;
+  const queue = todo.slice();
+  const worker = async () => {
+    while(queue.length){
+      const k = queue.shift();
+      try{
+        const res = await fetch(k, { cache: "no-cache" });
+        if(!res.ok) throw new Error(res.status);
+        await storeDoc(cache, k, res);
+        have++;
+      }catch(e){ fail++; }
+      show();
+      markCached(k);
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);   // 同時下載 3 份
   downloading = false;
   await refreshOffline();
   showToast(fail ? `有 ${fail} 份下載失敗，請確認網路後再按一次` : "全部文件已存在手機，離線也能開", 3000);
+}
+
+// 單一文件存好後，馬上把它的 PDF 標示變綠色
+async function markCached(key){
+  try{
+    const hit = !!(await (await caches.open(DOCS_CACHE)).match(key));
+    allDocLinks().forEach(a => {
+      if(docKey(a.getAttribute("href")) === key) a.querySelector(".doc-icon").classList.toggle("cached", hit);
+    });
+  }catch(e){}
+}
+
+/* ---- 背景檢查新版：首頁打開、有網路時，最多每 6 小時一次 ----
+ * 只送 HEAD（不下載內容）比對 ETag／Last-Modified，有變才重新下載那一份。
+ * 刻意不在打開 PDF 時做，避免 iPhone 顯示 PDF 時快取被寫入而空白。 */
+async function checkDocUpdates(){
+  if(!navigator.onLine || downloading) return;
+  const KEY = "toolbox-doc-check";
+  try{
+    const last = Number(localStorage.getItem(KEY) || 0);
+    if(Date.now() - last < 6 * 3600 * 1000) return;
+    localStorage.setItem(KEY, String(Date.now()));
+  }catch(e){}
+  const cache = await caches.open(DOCS_CACHE);
+  const keys = [...new Set(allDocLinks().map(a => docKey(a.getAttribute("href"))))];
+  for(const k of keys){
+    try{
+      const hit = await cache.match(k);
+      if(!hit) continue;
+      const head = await fetch(k, { method: "HEAD", cache: "no-store" });
+      if(!head.ok) continue;
+      const newTag = head.headers.get("etag") || head.headers.get("last-modified");
+      const oldTag = hit.headers.get("etag") || hit.headers.get("last-modified");
+      if(newTag && oldTag && newTag !== oldTag){
+        const res = await fetch(k, { cache: "no-store" });
+        if(res.ok) await storeDoc(cache, k, res);
+      }
+    }catch(e){ /* 網路不穩就略過，下次再檢查 */ }
+  }
 }
 
 function initOffline(){
@@ -349,6 +410,8 @@ function initOffline(){
     if(document.visibilityState === "visible") refreshOffline();
   });
   refreshOffline();
+  // 首頁顯示幾秒後，才在背景檢查文件有沒有新版，不影響開啟速度
+  setTimeout(() => { checkDocUpdates().catch(() => {}); }, 5000);
 }
 
 renderToolCategories();

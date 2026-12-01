@@ -10,16 +10,16 @@
 // PDF 的規則：
 // - 手冊：安裝時自動存進手機。
 // - 產品 DM、迷你卡：打開過一次就存進手機；或在頁面按「全部下載」一次存好。
-// - 開啟時一律「從手機裡存好的檔案」交給畫面顯示
-//   （iPhone Safari 對「邊下載邊轉交」的 PDF 會一片空白，
-//     先完整存好再從快取讀出來，跟手冊同一條路，才穩定）。
-// - 有網路時，背景順便檢查 GitHub 上的檔案有沒有更新，有就換掉手機裡的舊版。
+// - 開啟時：先把整份檔案讀進記憶體，再交給畫面；開啟當下「絕對不寫入快取」。
+//   （iPhone Safari：PDF 交給畫面的同時，若快取正在被寫入，畫面會一片空白。
+//     v18 的 DM、v22 的手冊都是這樣壞的。）
+// - 檢查新版：不在這裡做，改由頁面（app.js）在首頁打開時，於背景比對 ETag 再更新。
 //
 // 重要：每次更新這份 sw.js，記得把 CACHE_NAME 的版本號 +1。
 // DOCS_CACHE 的名稱不要改，改了大家存好的文件會全部要重新下載。
 // ============================================================
 
-const CACHE_NAME = "toolbox-cache-v22";
+const CACHE_NAME = "toolbox-cache-v23";
 const DOCS_CACHE = "toolbox-docs";
 
 const CORE_URLS = [
@@ -48,20 +48,32 @@ const docKey = (url) => {
   return u.href;
 };
 
+// 存一份 PDF 進文件快取：整份讀成 blob 再存，保留 ETag／Last-Modified 供日後比對新版
+async function storeDoc(docs, key, res) {
+  const blob = await res.blob();
+  const headers = { "Content-Type": "application/pdf" };
+  const etag = res.headers.get("etag");
+  const lm = res.headers.get("last-modified");
+  if (etag) headers["ETag"] = etag;
+  if (lm) headers["Last-Modified"] = lm;
+  await docs.put(key, new Response(blob, { status: 200, headers }));
+  return blob;
+}
+
 // 安裝：核心檔案必須成功；手冊逐一存進文件快取（已經存過的跳過，失敗也不影響安裝）
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const core = await caches.open(CACHE_NAME);
     await core.addAll(CORE_URLS.map((u) => new Request(u, { cache: "no-cache" })));
     const docs = await caches.open(DOCS_CACHE);
-    await Promise.all(MANUAL_URLS.map(async (u) => {
+    for (const u of MANUAL_URLS) {
       const key = docKey(u);
-      if (await docs.match(key)) return;
+      if (await docs.match(key)) continue;
       try {
         const res = await fetch(key);
-        if (res.ok) await docs.put(key, res);
+        if (res.ok) await storeDoc(docs, key, res);
       } catch (e) { /* 失敗就略過，下次打開時再存 */ }
-    }));
+    }
   })());
   self.skipWaiting();
 });
@@ -79,26 +91,28 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// 取得一份 PDF：手機裡有就直接用；沒有就完整下載、存好，再從快取讀出來
+// 交給畫面的 PDF：整份 blob 包成全新的 Response，不和快取共用資料流
+// （保留 ETag／Last-Modified，頁面才能比對新版）
+function pdfResponse(blob, src) {
+  const headers = { "Content-Type": "application/pdf", "Content-Length": String(blob.size) };
+  const etag = src && src.headers.get("etag");
+  const lm = src && src.headers.get("last-modified");
+  if (etag) headers["ETag"] = etag;
+  if (lm) headers["Last-Modified"] = lm;
+  return new Response(blob, { status: 200, headers });
+}
+
+// 取得一份 PDF：手機裡有就整份讀出來給畫面；沒有就先完整下載、存好，再給畫面
 async function servePdf(event) {
   const key = docKey(event.request.url);
   const docs = await caches.open(DOCS_CACHE);
   const hit = await docs.match(key);
-
-  if (hit) {
-    // 有網路時在背景檢查有沒有新版（沒變的話伺服器只回 304，幾乎不耗流量）
-    event.waitUntil(
-      fetch(key, { cache: "no-cache" })
-        .then((res) => (res.ok ? docs.put(key, res) : null))
-        .catch(() => {})
-    );
-    return hit;
-  }
+  if (hit) return pdfResponse(await hit.blob(), hit);
 
   const res = await fetch(key);
   if (!res.ok) return res;
-  await docs.put(key, res.clone());
-  return (await docs.match(key)) || res;
+  const blob = await storeDoc(docs, key, res);   // 先存完（await），才交給畫面
+  return pdfResponse(blob, res);
 }
 
 self.addEventListener("fetch", (event) => {
@@ -110,6 +124,9 @@ self.addEventListener("fetch", (event) => {
   if (req.headers.has("range")) return;
 
   if (/\.pdf$/i.test(new URL(req.url).pathname)) {
+    // 頁面「全部下載」「檢查新版」送出的請求（cache: no-cache / no-store）直接連伺服器，
+    // 不能拿手機裡的舊檔回應，頁面自己會存
+    if (req.mode !== "navigate" && (req.cache === "no-cache" || req.cache === "no-store")) return;
     event.respondWith(servePdf(event));
     return;
   }
