@@ -129,8 +129,10 @@ function searchKey(label){
   const words = String(label).toLowerCase().split(SEP).filter(Boolean);
   return "|" + words.map((w, i) => words.slice(i).join("")).join("|");
 }
-function isHit(row, q){
-  if(/[\u3400-\u9fff]/.test(q)) return row.dataset.full.includes(q);
+// loose = false：英數字只比對單字開頭（ERC 不會誤中 Evercion）
+// loose = true ：任意位置比對（clear 找得到 Everclear）
+function isHit(row, q, loose){
+  if(loose || /[\u3400-\u9fff]/.test(q)) return row.dataset.full.includes(q);
   return row.dataset.search.includes("|" + q);
 }
 
@@ -139,6 +141,10 @@ function applySearch(){
   const q = normalize(raw);
   document.getElementById("searchBox").classList.toggle("has-text", raw.length > 0);
 
+  // 兩段式：先用「單字開頭」比對；一筆都找不到，才改用「任意位置」比對
+  const rows = [...document.querySelectorAll(".doc-row")];
+  const loose = !!q && !rows.some(r => isHit(r, q, false));
+
   let total = 0;
   DOC_TYPES.forEach(type => {
     const block = document.querySelector(`.type-block[data-type="${type.key}"]`);
@@ -146,7 +152,7 @@ function applySearch(){
     block.querySelectorAll(".doc-group").forEach(group => {
       let groupHits = 0;
       group.querySelectorAll(".doc-row").forEach(row => {
-        const hit = !q || isHit(row, q);
+        const hit = !q || isHit(row, q, loose);
         row.style.display = hit ? "" : "none";
         if(hit) groupHits++;
       });
@@ -179,37 +185,73 @@ function initSearch(){
   });
 }
 
-/* ---- 分享：手機用系統分享選單（LINE、Email…），電腦不支援就改成複製連結 ---- */
+/* ---- 分享：只傳 PDF 檔案本身，不傳網址（工具箱是內部工具，不讓外人知道網址）----
+ * 手機：系統分享選單直接帶 PDF 檔（LINE、Email…）
+ * 電腦或不支援分享檔案的瀏覽器：改成下載 PDF，再自己附加傳送
+ * 檔名用顯示名稱（例如「Everzol FC.pdf」），比較好讀 */
+const fileCache = {};   // 抓過的 PDF 先留著，第二次分享不用再下載
+
+function niceFileName(title){
+  return title.replace(/[\\/:*?"<>|／]/g, "-").replace(/\s+/g, " ").trim() + ".pdf";
+}
+
+async function getPdfFile(title, url){
+  if(fileCache[url]) return fileCache[url];
+  const res = await fetch(url);
+  if(!res.ok) throw new Error("download failed");
+  const blob = await res.blob();
+  const file = new File([blob], niceFileName(title), { type: "application/pdf" });
+  fileCache[url] = file;
+  return file;
+}
+
 async function shareDoc(title, url){
-  const fullUrl = new URL(url, location.href).href;
-  if(navigator.share){
+  let file;
+  try{
+    if(!fileCache[url]) showToast("準備檔案中…", 8000);
+    file = await getPdfFile(title, url);
+  }catch(e){
+    showToast("檔案下載失敗，請確認網路後再試");
+    return;
+  }
+
+  if(navigator.canShare && navigator.canShare({ files: [file] })){
     try{
-      await navigator.share({ title, text: title, url: fullUrl });
+      await navigator.share({ files: [file], title });
+      hideToast();
     }catch(err){
-      // 使用者自己取消分享不用提示
-      if(err && err.name !== "AbortError") copyLink(fullUrl);
+      if(err && err.name === "AbortError"){ hideToast(); return; }   // 使用者自己取消
+      // iPhone 下載檔案若花太久，系統會擋下這次分享；檔案已經準備好，再按一次就會直接跳出分享選單
+      if(err && err.name === "NotAllowedError"){ showToast("檔案已準備好，請再按一次分享"); return; }
+      downloadFile(file);
     }
     return;
   }
-  copyLink(fullUrl);
+  downloadFile(file);
 }
 
-async function copyLink(text){
-  try{
-    await navigator.clipboard.writeText(text);
-    showToast("已複製連結");
-  }catch(e){
-    window.prompt("複製這個連結：", text);
-  }
+function downloadFile(file){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file);
+  a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  showToast("已下載 PDF，可直接附加傳送");
 }
 
 let toastTimer = null;
-function showToast(msg){
+function showToast(msg, ms = 2200){
   const el = document.getElementById("toast");
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  toastTimer = setTimeout(() => el.classList.remove("show"), ms);
+}
+function hideToast(){
+  clearTimeout(toastTimer);
+  document.getElementById("toast").classList.remove("show");
 }
 
 /* ---- 頁尾：官網連結 + 最後更新日期 ---- */
