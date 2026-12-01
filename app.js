@@ -197,7 +197,16 @@ function niceFileName(title){
 
 async function getPdfFile(title, url){
   if(fileCache[url]) return fileCache[url];
-  const res = await fetch(url);
+  // 手機裡已經存好的話直接拿（不用網路、幾乎瞬間），離線也能分享
+  let res = null;
+  if("caches" in window){
+    try{ res = await (await caches.open(DOCS_CACHE)).match(docKey(url)); }catch(e){}
+  }
+  // 手機裡沒有，才需要下載，這時才顯示「準備檔案中」
+  if(!res){
+    showToast("準備檔案中…", 8000);
+    res = await fetch(url);
+  }
   if(!res.ok) throw new Error("download failed");
   const blob = await res.blob();
   const file = new File([blob], niceFileName(title), { type: "application/pdf" });
@@ -208,7 +217,6 @@ async function getPdfFile(title, url){
 async function shareDoc(title, url){
   let file;
   try{
-    if(!fileCache[url]) showToast("準備檔案中…", 8000);
     file = await getPdfFile(title, url);
   }catch(e){
     showToast("檔案下載失敗，請確認網路後再試");
@@ -262,10 +270,93 @@ function renderFooter(){
     <div>© Everlight Chemical · Tech. Marketing &amp; Service Div.</div>`;
 }
 
+/* ============================================================
+ * 離線下載：PDF 存在手機裡（跟 sw.js 共用 toolbox-docs 這個快取）
+ * - 已存好的文件，「PDF」小標示變綠色
+ * - 「全部下載」：把還沒存的文件一次存好，出門前在 Wi-Fi 下按一次
+ * ============================================================ */
+const DOCS_CACHE = "toolbox-docs";
+
+function docKey(url){
+  const u = new URL(url, location.href);
+  u.search = ""; u.hash = "";
+  return u.href;
+}
+
+function allDocLinks(){
+  return [...document.querySelectorAll("a.doc-link")];
+}
+
+async function refreshOffline(){
+  if(!("caches" in window)) return;
+  const bar = document.getElementById("offlineBar");
+  bar.hidden = false;
+  let cache;
+  try{ cache = await caches.open(DOCS_CACHE); }catch(e){ bar.hidden = true; return; }
+  const links = allDocLinks();
+  let n = 0;
+  await Promise.all(links.map(async a => {
+    const hit = !!(await cache.match(docKey(a.getAttribute("href"))));
+    a.querySelector(".doc-icon").classList.toggle("cached", hit);
+    if(hit) n++;
+  }));
+  if(downloading) return;
+  document.getElementById("offlineStatus").textContent = `離線可用 ${n}/${links.length}`;
+  const btn = document.getElementById("offlineBtn");
+  const all = n === links.length;
+  btn.textContent = all ? "已全部下載" : "全部下載";
+  btn.disabled = all;
+  btn.classList.toggle("done", all);
+}
+
+let downloading = false;
+async function downloadAll(){
+  if(downloading) return;
+  downloading = true;
+  const btn = document.getElementById("offlineBtn");
+  const status = document.getElementById("offlineStatus");
+  btn.disabled = true;
+  // 請瀏覽器把這些檔案當成重要資料，空間不足時不要自動清掉
+  try{ if(navigator.storage && navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
+
+  const cache = await caches.open(DOCS_CACHE);
+  const keys = [...new Set(allDocLinks().map(a => docKey(a.getAttribute("href"))))];
+  const todo = [];
+  for(const k of keys){ if(!(await cache.match(k))) todo.push(k); }
+
+  let ok = 0, fail = 0;
+  for(const k of todo){
+    status.textContent = `下載中 ${ok + fail + 1}/${todo.length}…`;
+    try{
+      const res = await fetch(k, { cache: "no-cache" });
+      if(!res.ok) throw new Error(res.status);
+      await cache.put(k, res);
+      ok++;
+    }catch(e){ fail++; }
+  }
+  downloading = false;
+  await refreshOffline();
+  showToast(fail ? `有 ${fail} 份下載失敗，請確認網路後再按一次` : "全部文件已存在手機，離線也能開", 3000);
+}
+
+function initOffline(){
+  if(!("caches" in window)) return;
+  document.getElementById("offlineBtn").addEventListener("click", downloadAll);
+  // 點開文件後，過幾秒更新綠色標示（打開過的文件會自動存進手機）
+  document.getElementById("docTypes").addEventListener("click", e => {
+    if(e.target.closest("a.doc-link")) setTimeout(refreshOffline, 4000);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if(document.visibilityState === "visible") refreshOffline();
+  });
+  refreshOffline();
+}
+
 renderToolCategories();
 renderDocTypes();
 initSearch();
 renderFooter();
+initOffline();
 
 /* ---- PWA：Service Worker 註冊，自動偵測新版並刷新 ---- */
 if("serviceWorker" in navigator){

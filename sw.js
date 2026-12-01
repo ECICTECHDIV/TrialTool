@@ -1,20 +1,26 @@
 // ============================================================
-// 技術服務工具箱 - Service Worker
+// 紡織技術服務工具箱 - Service Worker
 //
-// 策略：
-// - 頁面本體 (index.html)、CSS、JS：一律「網路優先」，能連網就一定拿最新版，
-//   只有離線時才退回快取
-// - 六份 PDF 手冊、App 圖示：安裝時預先下載進快取，離線也能開，
-//   但平常還是先試著連網抓最新檔案，抓不到才用快取版本
-// - 產品 DM：不預先下載，第一次點開時才抓，抓過之後離線也能開
+// 兩個快取：
+// 1. CACHE_NAME（toolbox-cache-vN）：頁面本體、JS、圖示。
+//    每次改版號就整個換新，確保大家拿到最新程式。
+// 2. DOCS_CACHE（toolbox-docs）：所有 PDF（手冊、產品 DM、迷你卡）。
+//    改版時「不清掉」，存過的文件不用重新下載。
 //
-// 重要：每次你更新這份 sw.js 或改動下面的 PRECACHE_URLS，
-// 記得把 CACHE_NAME 的版本號 +1（例如 v1 → v2），
-// 這樣瀏覽器才會認得「這是新版本」，觸發更新流程。
-// 沒有改版本號，就算檔案內容不同，瀏覽器也可能誤判成沒變化。
+// PDF 的規則：
+// - 手冊：安裝時自動存進手機。
+// - 產品 DM、迷你卡：打開過一次就存進手機；或在頁面按「全部下載」一次存好。
+// - 開啟時一律「從手機裡存好的檔案」交給畫面顯示
+//   （iPhone Safari 對「邊下載邊轉交」的 PDF 會一片空白，
+//     先完整存好再從快取讀出來，跟手冊同一條路，才穩定）。
+// - 有網路時，背景順便檢查 GitHub 上的檔案有沒有更新，有就換掉手機裡的舊版。
+//
+// 重要：每次更新這份 sw.js，記得把 CACHE_NAME 的版本號 +1。
+// DOCS_CACHE 的名稱不要改，改了大家存好的文件會全部要重新下載。
 // ============================================================
 
-const CACHE_NAME = "toolbox-cache-v18";
+const CACHE_NAME = "toolbox-cache-v21";
+const DOCS_CACHE = "toolbox-docs";
 
 const CORE_URLS = [
   "./",
@@ -25,7 +31,7 @@ const CORE_URLS = [
   "./icon-192.png",
   "./icon-512.png",
 ];
-const PDF_URLS = [
+const MANUAL_URLS = [
   "./everzol-manual.pdf",
   "./everzol-erc-solution.pdf",
   "./everacid-everset-manual.pdf",
@@ -34,36 +40,67 @@ const PDF_URLS = [
   "./everdirect-manual.pdf",
 ];
 
-// 安裝階段：核心檔案必須成功；PDF 逐一下載、失敗就略過，
-// 不讓單一大檔失敗拖垮整個安裝
+// 用「完整網址、不含 ?參數」當快取的鑰匙，頁面和 SW 兩邊才對得上
+const docKey = (url) => {
+  const u = new URL(url, self.location.href);
+  u.search = "";
+  u.hash = "";
+  return u.href;
+};
+
+// 安裝：核心檔案必須成功；手冊逐一存進文件快取（已經存過的跳過，失敗也不影響安裝）
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      // 安裝時一律跳過瀏覽器 HTTP 快取，確保抓到 GitHub 上的最新版
-      await cache.addAll(CORE_URLS.map((u) => new Request(u, { cache: "no-cache" })));
-      await Promise.all(PDF_URLS.map((u) => cache.add(u).catch(() => {})));
-    })
-  );
+  event.waitUntil((async () => {
+    const core = await caches.open(CACHE_NAME);
+    await core.addAll(CORE_URLS.map((u) => new Request(u, { cache: "no-cache" })));
+    const docs = await caches.open(DOCS_CACHE);
+    await Promise.all(MANUAL_URLS.map(async (u) => {
+      const key = docKey(u);
+      if (await docs.match(key)) return;
+      try {
+        const res = await fetch(key);
+        if (res.ok) await docs.put(key, res);
+      } catch (e) { /* 失敗就略過，下次打開時再存 */ }
+    }));
+  })());
   self.skipWaiting();
 });
 
-// 啟用階段：清掉舊版本的快取，並立刻接管所有分頁
+// 啟用：清掉舊版的程式快取（文件快取 DOCS_CACHE 保留），並立刻接管
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((key) => key !== CACHE_NAME)
-            .map((key) => caches.delete(key))
-        )
-      )
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME && key !== DOCS_CACHE)
+          .map((key) => caches.delete(key))
+      ))
       .then(() => self.clients.claim())
   );
 });
 
-// 攔截請求
+// 取得一份 PDF：手機裡有就直接用；沒有就完整下載、存好，再從快取讀出來
+async function servePdf(event) {
+  const key = docKey(event.request.url);
+  const docs = await caches.open(DOCS_CACHE);
+  const hit = await docs.match(key);
+
+  if (hit) {
+    // 有網路時在背景檢查有沒有新版（沒變的話伺服器只回 304，幾乎不耗流量）
+    event.waitUntil(
+      fetch(key, { cache: "no-cache" })
+        .then((res) => (res.ok ? docs.put(key, res) : null))
+        .catch(() => {})
+    );
+    return hit;
+  }
+
+  const res = await fetch(key);
+  if (!res.ok) return res;
+  await docs.put(key, res.clone());
+  return (await docs.match(key)) || res;
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
@@ -72,22 +109,8 @@ self.addEventListener("fetch", (event) => {
   // 否則手機的 PDF 檢視器會卡住或空白
   if (req.headers.has("range")) return;
 
-  const isPdf = /\.pdf$/i.test(new URL(req.url).pathname);
-
-  if (isPdf) {
-    // PDF：有快取就直接秒開，沒有才連網；不在這裡等網路
-    event.respondWith(
-      caches.match(req).then((cached) => {
-        if (cached) return cached;
-        return fetch(req).then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
-          }
-          return res;
-        });
-      })
-    );
+  if (/\.pdf$/i.test(new URL(req.url).pathname)) {
+    event.respondWith(servePdf(event));
     return;
   }
 

@@ -35,6 +35,8 @@
     --shadow-sm:0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
     --shadow-md:0 2px 4px rgba(16,24,40,.04), 0 8px 20px rgba(16,24,40,.08);
     --radius:16px;
+    --ok:#2E9E6A;           /* 已存在手機（離線可用） */
+    --ok-soft:#E8F5EE;
 
     /* 各工具識別色 */
     --cpb:#2563A6;          /* CPB 藍色（取自工具本身 theme-color） */
@@ -182,6 +184,22 @@
   .search-box.has-text .search-clear{display:block;}
   .search-hint{font-size:.76rem;color:var(--ink-soft);margin:0 4px 10px;min-height:1.1em;}
 
+  /* 離線下載列：顯示幾份已存在手機、一鍵全部下載 */
+  .offline-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin:0 0 12px;padding:10px 10px 10px 14px;
+    background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  }
+  .offline-bar[hidden]{display:none;}
+  .offline-text{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--ink-soft);font-weight:600;min-width:0;}
+  .offline-dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:0 0 auto;}
+  .offline-btn{
+    flex:0 0 auto;border:none;border-radius:999px;cursor:pointer;
+    background:var(--red);color:#fff;font-size:.78rem;font-weight:700;padding:8px 14px;
+  }
+  .offline-btn:disabled{background:#C9CDD2;cursor:default;}
+  .offline-btn.done{background:var(--ok-soft);color:var(--ok);}
+
   /* 文件類型（技術手冊／產品 DM／迷你卡）：一張卡片，標頭可收合 */
   .type-block{
     background:var(--surface);
@@ -245,6 +263,8 @@
     font-size:.5rem;font-weight:800;letter-spacing:.02em;
   }
   .doc-label{flex:1;line-height:1.4;transition:color .15s;}
+  /* 已存在手機的文件：PDF 小標示變綠色 */
+  .doc-icon.cached{border-color:var(--ok);color:var(--ok);background:var(--ok-soft);}
   .share-btn{
     flex:0 0 auto;width:46px;margin:6px 6px 6px 0;
     border:none;border-radius:10px;
@@ -309,6 +329,13 @@
       <button type="button" class="search-clear" id="searchClear" aria-label="清除">✕</button>
     </div>
     <div class="search-hint" id="searchHint"></div>
+    <div class="offline-bar" id="offlineBar" hidden>
+      <div class="offline-text">
+        <span class="offline-dot"></span>
+        <span id="offlineStatus">離線可用 0/0</span>
+      </div>
+      <button type="button" class="offline-btn" id="offlineBtn">全部下載</button>
+    </div>
     <div id="docTypes"></div>
     <div class="no-result" id="noResult">找不到符合的文件</div>
   </div>
