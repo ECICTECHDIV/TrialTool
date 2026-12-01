@@ -20,6 +20,12 @@ const TOOL_CATEGORIES = [
       { name: "浸染能耗計算", url: "https://ecictechdiv.github.io/exhaust/", accent: "var(--dye-energy)", iconLabel: "Energy" },
       { name: "連續水洗能耗計算", url: "https://ecictechdiv.github.io/Continuous-Washing/", accent: "var(--wash-energy)", iconLabel: "Energy" }
     ]
+  },
+  {
+    title: "資料查詢",
+    tools: [
+      { name: "技服資料庫", url: "https://ecictechdiv.github.io/TechServiseData/", accent: "var(--tech-db)", iconLabel: "技服" }
+    ]
   }
 ];
 
