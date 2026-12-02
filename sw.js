@@ -19,7 +19,7 @@
 // DOCS_CACHE 的名稱不要改，改了大家存好的文件會全部要重新下載。
 // ============================================================
 
-const CACHE_NAME = "toolbox-cache-v31";
+const CACHE_NAME = "toolbox-cache-v32";
 const DOCS_CACHE = "toolbox-docs";
 
 const CORE_URLS = [

@@ -223,6 +223,10 @@ async function shareDoc(title, url){
     return;
   }
 
+  // 電腦：Windows／Mac 的系統分享視窗對 PDF 支援差（「複製」只能複製文字、電腦版 LINE 收不到），
+  // 所以電腦一律直接下載，再自己拖進 LINE 或附加到 Email
+  if(isDesktop()){ downloadFile(file); return; }
+
   if(navigator.canShare && navigator.canShare({ files: [file] })){
     try{
       await navigator.share({ files: [file], title });
@@ -238,6 +242,18 @@ async function shareDoc(title, url){
   downloadFile(file);
 }
 
+// 判斷是不是電腦：手機／平板（Android、iPhone、iPad）以外都算電腦
+function isDesktop(){
+  if(navigator.userAgentData && typeof navigator.userAgentData.mobile === "boolean"){
+    if(navigator.userAgentData.mobile) return false;
+  }
+  const ua = navigator.userAgent || "";
+  if(/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return false;
+  // iPadOS 的 Safari 會偽裝成 Mac，用「有觸控螢幕」分辨
+  if(/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) return false;
+  return true;
+}
+
 function downloadFile(file){
   const a = document.createElement("a");
   a.href = URL.createObjectURL(file);
@@ -246,7 +262,7 @@ function downloadFile(file){
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  showToast("已下載 PDF，可直接附加傳送");
+  showToast("已下載 PDF，可直接拖進 LINE 或附加到 Email", 3000);
 }
 
 let toastTimer = null;
