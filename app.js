@@ -399,15 +399,33 @@ async function checkDocUpdates(){
   }
 }
 
+/* ---- 叫醒 Service Worker ----
+ * iPhone 會把閒置的 Service Worker 暫停；點 PDF 當下才叫醒，有時來不及而顯示「無法開啟」。
+ * 手指一碰到文件（還沒放開）、或 App 切回前景時，先送訊號叫醒它。 */
+let lastWarm = 0;
+function warmUpSW(){
+  if(!("serviceWorker" in navigator) || !navigator.serviceWorker.controller) return;
+  const now = Date.now();
+  if(now - lastWarm < 3000) return;   // 3 秒內不重複送
+  lastWarm = now;
+  try{ navigator.serviceWorker.controller.postMessage("warmup"); }catch(e){}
+}
+
 function initOffline(){
   if(!("caches" in window)) return;
+  const docTypes = document.getElementById("docTypes");
+  docTypes.addEventListener("touchstart", e => { if(e.target.closest("a.doc-link")) warmUpSW(); }, { passive: true });
+  docTypes.addEventListener("pointerdown", e => { if(e.target.closest("a.doc-link")) warmUpSW(); });
+  // 展開文件清單時也先叫醒一次（通常點開清單後才會點文件）
+  docTypes.addEventListener("click", e => { if(e.target.closest(".type-toggle")) warmUpSW(); });
+  window.addEventListener("pageshow", warmUpSW);
   document.getElementById("offlineBtn").addEventListener("click", downloadAll);
   // 點開文件後，過幾秒更新綠色標示（打開過的文件會自動存進手機）
   document.getElementById("docTypes").addEventListener("click", e => {
     if(e.target.closest("a.doc-link")) setTimeout(refreshOffline, 4000);
   });
   document.addEventListener("visibilitychange", () => {
-    if(document.visibilityState === "visible") refreshOffline();
+    if(document.visibilityState === "visible"){ warmUpSW(); refreshOffline(); }
   });
   refreshOffline();
   // 首頁顯示幾秒後，才在背景檢查文件有沒有新版，不影響開啟速度

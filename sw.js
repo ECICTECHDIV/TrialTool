@@ -19,7 +19,7 @@
 // DOCS_CACHE 的名稱不要改，改了大家存好的文件會全部要重新下載。
 // ============================================================
 
-const CACHE_NAME = "toolbox-cache-v27";
+const CACHE_NAME = "toolbox-cache-v28";
 const DOCS_CACHE = "toolbox-docs";
 
 const CORE_URLS = [
@@ -107,13 +107,25 @@ async function servePdf(event) {
   const key = docKey(event.request.url);
   const docs = await caches.open(DOCS_CACHE);
   const hit = await docs.match(key);
-  if (hit) return pdfResponse(await hit.blob(), hit);
+  // 已存好：直接把快取裡的檔案交給畫面（最快；開啟當下不會有任何快取寫入）
+  if (hit) return hit;
 
   const res = await fetch(key);
   if (!res.ok) return res;
   const blob = await storeDoc(docs, key, res);   // 先存完（await），才交給畫面
   return pdfResponse(blob, res);
 }
+
+// 頁面送來的「叫醒」訊號：iPhone 會把閒置的 Service Worker 暫停，
+// 點 PDF 時才臨時叫醒可能來不及（顯示無法開啟、退回重開又可以）。
+// 頁面在手指碰到文件、或 App 切回前景時先送這個訊號，讓它事先醒著。
+self.addEventListener("message", (event) => {
+  if (event.data === "warmup") {
+    event.waitUntil(caches.open(DOCS_CACHE).then(() => {
+      if (event.ports && event.ports[0]) event.ports[0].postMessage("ready");
+    }));
+  }
+});
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
