@@ -298,6 +298,23 @@ function allDocLinks(){
   return [...document.querySelectorAll("a.doc-link")];
 }
 
+/* ---- 連結加上版本代碼 ----
+ * Android 的 PDF 檢視器會記住「同一個網址」開過的檔案，網址沒變就一直顯示它自己留的舊檔。
+ * 所以已存在手機的文件，連結後面加 ?v=版本代碼（由 ETag／Last-Modified 算出）；
+ * 檔案更新後代碼跟著變，檢視器就會當成新檔重新讀取。
+ * sw.js 的 docKey() 會去掉 ?v=，所以離線快取還是同一份，不受影響。 */
+function shortHash(s){
+  let h = 0;
+  for(let i = 0; i < s.length; i++){ h = (h * 31 + s.charCodeAt(i)) | 0; }
+  return (h >>> 0).toString(16);
+}
+function setVersionedHref(a, res){
+  const base = a.dataset.base || a.getAttribute("href").split("?")[0];
+  a.dataset.base = base;
+  const tag = res && (res.headers.get("etag") || res.headers.get("last-modified"));
+  a.setAttribute("href", tag ? `${base}?v=${shortHash(tag)}` : base);
+}
+
 async function refreshOffline(){
   if(!("caches" in window)) return;
   const bar = document.getElementById("offlineBar");
@@ -307,7 +324,9 @@ async function refreshOffline(){
   const links = allDocLinks();
   let n = 0;
   await Promise.all(links.map(async a => {
-    const hit = !!(await cache.match(docKey(a.getAttribute("href"))));
+    const res = await cache.match(docKey(a.getAttribute("href")));
+    const hit = !!res;
+    setVersionedHref(a, res);
     a.querySelector(".doc-icon").classList.toggle("cached", hit);
     if(hit) n++;
   }));
@@ -421,7 +440,7 @@ async function checkDocUpdates(force = false){
       }
     };
     await Promise.all([worker(), worker(), worker(), worker()]);
-    if(updated) showToast(`已更新 ${updated} 份文件到最新版`, 2500);
+    if(updated){ await refreshOffline(); showToast(`已更新 ${updated} 份文件到最新版`, 2500); }
     else if(force) showToast("所有文件都是最新版", 2000);
   }catch(e){
     if(force) showToast("檢查失敗，請稍後再試");
