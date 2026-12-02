@@ -40,7 +40,9 @@ const DOC_LINKS = [
   { url: "./everacid-everset-manual.pdf", label: "Everacid／Everset 技術手冊" }
 ];
 
-/* ---- 文件資料 › 產品 DM（依品牌分小類；點開時才下載，不預先快取） ---- */
+/* ---- 文件資料 › 產品 DM（依品牌分小類）----
+ * 產品型錄：label 用產品名
+ * 主題式 DM（解決某個問題）：label 用「品牌／產品名＋DM 上的中文訴求」；kw 放英文名稱，只給搜尋用、不顯示 */
 const DM_GROUPS = [
   {
     title: "Everzol",
@@ -51,12 +53,12 @@ const DM_GROUPS = [
       { url: "./everzol-lx-lf.pdf", label: "Everzol LX & LF" },
       { url: "./everzol-fc.pdf", label: "Everzol FC" },
       { url: "./everzol-cs.pdf", label: "Everzol CS" },
-      { url: "./everzol-kmno4-discharge.pdf", label: "Everzol for Potassium Permanganate Discharge" },
-      { url: "./everzol-non-photochromism.pdf", label: "Everzol 無光致變色解決方案（Non-photochromism）" },
-      { url: "./everzol-go-green.pdf", label: "Everzol GO GREEN" },
-      { url: "./everzol-erc-solution-dm.pdf", label: "Everzol ERC Solution" },
-      { url: "./everzol-emerized-fabrics.pdf", label: "Everzol for Emerized Fabrics" },
-      { url: "./everzol-gas-fading.pdf", label: "Everzol Best Solution for Gas Fading" }
+      { url: "./everzol-kmno4-discharge.pdf", label: "Everzol 高錳酸鉀刷白應用", kw: "Everzol Potassium Permanganate KMnO4 Discharge" },
+      { url: "./everzol-non-photochromism.pdf", label: "Everzol 無光致變色解決方案", kw: "Everzol Yellow CE-N C-RN Non-photochromism" },
+      { url: "./everzol-go-green.pdf", label: "Everzol GO GREEN 針織布冷壓染", kw: "Everzol GO GREEN Cold Pad-Batch CPB Knits" },
+      { url: "./everzol-erc-solution-dm.pdf", label: "Everzol ERC 永續染整解決方案", kw: "Everzol ERC Solution" },
+      { url: "./everzol-emerized-fabrics.pdf", label: "Everzol 磨毛織物雙面同色解決方案", kw: "Everzol Emerized Fabrics" },
+      { url: "./everzol-gas-fading.pdf", label: "Everzol 耐氣體變褪色解決方案", kw: "Everzol Gas Fading NOx" }
     ]
   },
   {
@@ -82,8 +84,8 @@ const DM_GROUPS = [
   {
     title: "其他",
     items: [
-      { url: "./everclear-dyeing-solution.pdf", label: "Everclear Dyeing Solution" },
-      { url: "./zdhc-roadmap-to-zero.pdf", label: "ZDHC Roadmap to Zero" }
+      { url: "./everclear-dyeing-solution.pdf", label: "Everclear 無鹽無鹼反應性染色", kw: "Everclear Dyeing Solution" },
+      { url: "./zdhc-roadmap-to-zero.pdf", label: "ZDHC 化學品模組註冊產品清單", kw: "ZDHC Roadmap to Zero Gateway" }
     ]
   }
 ];
@@ -97,9 +99,11 @@ const MINI_LINKS = [
   { url: "./mini-evercion-he-esl.pdf", label: "Evercion H-E／ESL" },
   { url: "./mini-evercion-p.pdf", label: "Evercion P" },
   { url: "./mini-everdirect.pdf", label: "Everdirect" },
+  { url: "./mini-everacid-a-n-s.pdf", label: "Everacid A／N／S" },
+  { url: "./mini-everset-m-pa-everacid-x.pdf", label: "Everset M／PA、Everacid X" },
   { url: "./mini-evertex.pdf", label: "Evertex 助劑" }
 ];
 
 /* ---- 頁尾：官網連結與最後更新日期（每次更新工具箱記得改日期） ---- */
 const SITE_LINK = { url: "https://everlight-ccbu.com/", label: "永光色料官網" };
-const LAST_UPDATED = "2026/12/01";
+const LAST_UPDATED = "2026/12/02";

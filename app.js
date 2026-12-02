@@ -61,7 +61,7 @@ const DOC_TYPES = [
 
 function renderDocRow(item, share){
   return `
-    <div class="doc-row" data-search="${escapeHtml(searchKey(item.label))}" data-full="${escapeHtml(normalize(item.label))}">
+    <div class="doc-row" data-search="${escapeHtml(searchKey(item.label + " " + (item.kw || "")))}" data-full="${escapeHtml(normalize(item.label + " " + (item.kw || "")))}">
       <a href="${item.url}" class="doc-link" target="_blank" rel="noopener">
         <span class="doc-icon">PDF</span>
         <span class="doc-label">${item.label}</span>
@@ -119,8 +119,8 @@ function setTypeOpen(key, open){
  * 英數字：從「單字開頭」比對，打 ERC 只會找到 ERC，不會誤中 Evercion、Everclear；
  *        可以連打多個單字（lxlf → LX & LF、everzolfc → Everzol FC）。
  * 中文：任意位置比對（打「連續」找得到「冷壓染與連續染色」）。
- * 一律不分大小寫，忽略空白和 ／ & - 等符號。 */
-const SEP = /[\s／\/&＆\-_.,，（）()®]+/;
+ * 一律不分大小寫，忽略空白和 ／ & - 、 等符號。 */
+const SEP = /[\s／\/&＆\-_.,，、（）()®]+/;
 function normalize(s){
   return String(s).toLowerCase().split(SEP).join("");
 }
