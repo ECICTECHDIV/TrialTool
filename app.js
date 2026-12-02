@@ -292,6 +292,9 @@ async function showAppVersion(){
 /* ---- 頁尾：官網連結 + 最後更新日期 ---- */
 function renderFooter(){
   document.getElementById("siteFooter").innerHTML = `
+    ${(typeof TEST_LINKS !== "undefined" ? TEST_LINKS : []).map(l =>
+      `<div class="test-link"><a href="${l.url}" target="_blank" rel="noopener">${l.label}</a>${l.note ? `<span class="test-tag">${l.note}</span>` : ""}${l.hint ? `<div class="test-hint">${l.hint}</div>` : ""}</div>`
+    ).join("")}
     <a class="site-link" href="${SITE_LINK.url}" target="_blank" rel="noopener">${ICONS.globe}${SITE_LINK.label}</a>
     <div>最後更新 ${LAST_UPDATED}<span id="appVersion"></span></div>
     <div>© Everlight Chemical · Tech. Marketing &amp; Service Div.</div>`;

@@ -107,3 +107,9 @@ const MINI_LINKS = [
 /* ---- 頁尾：官網連結與最後更新日期（每次更新工具箱記得改日期） ---- */
 const SITE_LINK = { url: "https://everlight-ccbu.com/", label: "永光色料官網" };
 const LAST_UPDATED = "2026/12/02";
+
+/* ---- 頁面最下方的測試功能連結（文字連結，不做磚塊）----
+ * 技服 AI 問答：Gemini Notebook，公司帳號登入、有被分享的人才能開；連結不要帶 ?authuser=N */
+const TEST_LINKS = [
+  { label: "技服 AI 問答（Gemini）", note: "測試中", hint: "需用公司 Google 帳號登入，且已獲分享權限", url: "https://notebook.google.com/notebook/2487e03e-96e0-4912-b634-abdf4f9b0250" }
+];
