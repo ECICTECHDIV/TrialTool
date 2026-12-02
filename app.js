@@ -370,33 +370,45 @@ async function markCached(key){
   }catch(e){}
 }
 
-/* ---- 背景檢查新版：首頁打開、有網路時，最多每 6 小時一次 ----
+/* ---- 背景檢查新版：每次打開／切回工具箱、有網路時（2 分鐘內不重複）----
  * 只送 HEAD（不下載內容）比對 ETag／Last-Modified，有變才重新下載那一份。
+ * 舊存檔若沒有版本資訊，也直接重新下載一次。
  * 刻意不在打開 PDF 時做，避免 iPhone 顯示 PDF 時快取被寫入而空白。 */
+let checking = false;
 async function checkDocUpdates(){
-  if(!navigator.onLine || downloading) return;
+  if(!navigator.onLine || downloading || checking) return;
   const KEY = "toolbox-doc-check";
   try{
     const last = Number(localStorage.getItem(KEY) || 0);
-    if(Date.now() - last < 6 * 3600 * 1000) return;
+    if(Date.now() - last < 2 * 60 * 1000) return;
     localStorage.setItem(KEY, String(Date.now()));
   }catch(e){}
-  const cache = await caches.open(DOCS_CACHE);
-  const keys = [...new Set(allDocLinks().map(a => docKey(a.getAttribute("href"))))];
-  for(const k of keys){
-    try{
-      const hit = await cache.match(k);
-      if(!hit) continue;
-      const head = await fetch(k, { method: "HEAD", cache: "no-store" });
-      if(!head.ok) continue;
-      const newTag = head.headers.get("etag") || head.headers.get("last-modified");
-      const oldTag = hit.headers.get("etag") || hit.headers.get("last-modified");
-      if(newTag && oldTag && newTag !== oldTag){
-        const res = await fetch(k, { cache: "no-store" });
-        if(res.ok) await storeDoc(cache, k, res);
+  checking = true;
+  try{
+    const cache = await caches.open(DOCS_CACHE);
+    const keys = [...new Set(allDocLinks().map(a => docKey(a.getAttribute("href"))))];
+    const queue = keys.slice();
+    let updated = 0;
+    const worker = async () => {
+      while(queue.length){
+        const k = queue.shift();
+        try{
+          const hit = await cache.match(k);
+          if(!hit) continue;
+          const head = await fetch(k, { method: "HEAD", cache: "no-store" });
+          if(!head.ok) continue;
+          const newTag = head.headers.get("etag") || head.headers.get("last-modified");
+          const oldTag = hit.headers.get("etag") || hit.headers.get("last-modified");
+          if(newTag && newTag !== oldTag){
+            const res = await fetch(k, { cache: "no-store" });
+            if(res.ok){ await storeDoc(cache, k, res); updated++; }
+          }
+        }catch(e){ /* 網路不穩就略過，下次再檢查 */ }
       }
-    }catch(e){ /* 網路不穩就略過，下次再檢查 */ }
-  }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    if(updated) showToast(`已更新 ${updated} 份文件到最新版`, 2500);
+  }finally{ checking = false; }
 }
 
 /* ---- 叫醒 Service Worker ----
@@ -425,11 +437,14 @@ function initOffline(){
     if(e.target.closest("a.doc-link")) setTimeout(refreshOffline, 4000);
   });
   document.addEventListener("visibilitychange", () => {
-    if(document.visibilityState === "visible"){ warmUpSW(); refreshOffline(); }
+    if(document.visibilityState === "visible"){
+      warmUpSW(); refreshOffline();
+      setTimeout(() => { checkDocUpdates().catch(() => {}); }, 3000);
+    }
   });
   refreshOffline();
   // 首頁顯示幾秒後，才在背景檢查文件有沒有新版，不影響開啟速度
-  setTimeout(() => { checkDocUpdates().catch(() => {}); }, 5000);
+  setTimeout(() => { checkDocUpdates().catch(() => {}); }, 3000);
 }
 
 renderToolCategories();
