@@ -262,11 +262,22 @@ function hideToast(){
   document.getElementById("toast").classList.remove("show");
 }
 
+/* ---- 頁尾顯示目前手機上運作的程式版本（取自 sw.js 的快取名稱 toolbox-cache-vN），
+ *      方便確認手機有沒有更新到最新版 ---- */
+async function showAppVersion(){
+  try{
+    if(!("caches" in window)) return;
+    const v = (await caches.keys()).map(k => (k.match(/^toolbox-cache-v(\d+)$/) || [])[1]).filter(Boolean)
+      .map(Number).sort((a, b) => b - a)[0];
+    if(v) document.getElementById("appVersion").textContent = `・程式版本 v${v}`;
+  }catch(e){}
+}
+
 /* ---- 頁尾：官網連結 + 最後更新日期 ---- */
 function renderFooter(){
   document.getElementById("siteFooter").innerHTML = `
     <a class="site-link" href="${SITE_LINK.url}" target="_blank" rel="noopener">${ICONS.globe}${SITE_LINK.label}</a>
-    <div>最後更新 ${LAST_UPDATED}</div>
+    <div>最後更新 ${LAST_UPDATED}<span id="appVersion"></span></div>
     <div>© Everlight Chemical · Tech. Marketing &amp; Service Div.</div>`;
 }
 
@@ -375,15 +386,18 @@ async function markCached(key){
  * 舊存檔若沒有版本資訊，也直接重新下載一次。
  * 刻意不在打開 PDF 時做，避免 iPhone 顯示 PDF 時快取被寫入而空白。 */
 let checking = false;
-async function checkDocUpdates(){
-  if(!navigator.onLine || downloading || checking) return;
+// force = true：使用者手動點「檢查更新」，不受 2 分鐘限制，並一定回報結果
+async function checkDocUpdates(force = false){
+  if(downloading || checking) return;
+  if(!navigator.onLine){ if(force) showToast("目前沒有網路，無法檢查更新"); return; }
   const KEY = "toolbox-doc-check";
   try{
     const last = Number(localStorage.getItem(KEY) || 0);
-    if(Date.now() - last < 2 * 60 * 1000) return;
+    if(!force && Date.now() - last < 2 * 60 * 1000) return;
     localStorage.setItem(KEY, String(Date.now()));
   }catch(e){}
   checking = true;
+  if(force) showToast("檢查文件更新中…", 15000);
   try{
     const cache = await caches.open(DOCS_CACHE);
     const keys = [...new Set(allDocLinks().map(a => docKey(a.getAttribute("href"))))];
@@ -408,6 +422,9 @@ async function checkDocUpdates(){
     };
     await Promise.all([worker(), worker(), worker(), worker()]);
     if(updated) showToast(`已更新 ${updated} 份文件到最新版`, 2500);
+    else if(force) showToast("所有文件都是最新版", 2000);
+  }catch(e){
+    if(force) showToast("檢查失敗，請稍後再試");
   }finally{ checking = false; }
 }
 
@@ -432,6 +449,11 @@ function initOffline(){
   docTypes.addEventListener("click", e => { if(e.target.closest(".type-toggle")) warmUpSW(); });
   window.addEventListener("pageshow", warmUpSW);
   document.getElementById("offlineBtn").addEventListener("click", downloadAll);
+  // 點標題列的離線狀態（例如「✓ 已離線 40/40」）＝立刻檢查文件更新
+  const statusEl = document.querySelector(".offline-text");
+  statusEl.setAttribute("role", "button");
+  statusEl.title = "點一下檢查文件更新";
+  statusEl.addEventListener("click", () => { if(!downloading) checkDocUpdates(true).catch(() => {}); });
   // 點開文件後，過幾秒更新綠色標示（打開過的文件會自動存進手機）
   document.getElementById("docTypes").addEventListener("click", e => {
     if(e.target.closest("a.doc-link")) setTimeout(refreshOffline, 4000);
@@ -451,6 +473,7 @@ renderToolCategories();
 renderDocTypes();
 initSearch();
 renderFooter();
+showAppVersion();
 initOffline();
 
 /* ---- PWA：Service Worker 註冊，自動偵測新版並刷新 ---- */
