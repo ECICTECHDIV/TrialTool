@@ -424,6 +424,13 @@ async function markCached(key){
  * 舊存檔若沒有版本資訊，也直接重新下載一次。
  * 刻意不在打開 PDF 時做，避免 iPhone 顯示 PDF 時快取被寫入而空白。 */
 let checking = false;
+// 伺服器回報的檔案大小：優先用 Content-Length；沒有的話，從 GitHub Pages 的 ETag（"時間-大小"，16 進位）取大小
+function fileSize(res){
+  const len = Number(res.headers.get("content-length") || 0);
+  if(len) return len;
+  const m = (res.headers.get("etag") || "").match(/-([0-9a-f]+)"$/i);
+  return m ? parseInt(m[1], 16) : 0;
+}
 // force = true：使用者手動點「檢查更新」，不受 2 分鐘限制，並一定回報結果
 async function checkDocUpdates(force = false){
   if(downloading || checking) return;
@@ -436,6 +443,9 @@ async function checkDocUpdates(force = false){
   }catch(e){}
   checking = true;
   if(force) showToast("檢查文件更新中…", 15000);
+  const SAME_KEY = "toolbox-doc-same";
+  let sameAs = {};
+  try{ sameAs = JSON.parse(localStorage.getItem(SAME_KEY) || "{}"); }catch(e){}
   try{
     const cache = await caches.open(DOCS_CACHE);
     const keys = [...new Set(allDocLinks().map(a => docKey(a.getAttribute("href"))))];
@@ -451,14 +461,20 @@ async function checkDocUpdates(force = false){
           if(!head.ok) continue;
           const newTag = head.headers.get("etag") || head.headers.get("last-modified");
           const oldTag = hit.headers.get("etag") || hit.headers.get("last-modified");
-          if(newTag && newTag !== oldTag){
-            const res = await fetch(k, { cache: "no-store" });
-            if(res.ok){ await storeDoc(cache, k, res); updated++; }
-          }
+          if(!newTag || newTag === oldTag || newTag === sameAs[k]) continue;
+          // GitHub Pages 每次 commit 都會把「所有檔案」的 ETag／Last-Modified 換成部署時間，
+          // 內容沒變也一樣。所以標記不同時再比對檔案大小：大小相同 → 視為沒改，
+          // 只記下新標記（存在 localStorage，不寫快取、不重新下載），下次就不再比。
+          const newSize = fileSize(head);
+          const oldSize = (await hit.blob()).size;
+          if(newSize && newSize === oldSize){ sameAs[k] = newTag; continue; }
+          const res = await fetch(k, { cache: "no-store" });
+          if(res.ok){ await storeDoc(cache, k, res); delete sameAs[k]; updated++; }
         }catch(e){ /* 網路不穩就略過，下次再檢查 */ }
       }
     };
     await Promise.all([worker(), worker(), worker(), worker()]);
+    try{ localStorage.setItem(SAME_KEY, JSON.stringify(sameAs)); }catch(e){}
     if(updated){ await refreshOffline(); showToast(`已更新 ${updated} 份文件到最新版`, 2500); }
     else if(force) showToast("所有文件都是最新版", 2000);
   }catch(e){
