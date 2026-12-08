@@ -40,7 +40,7 @@ function renderToolCategories(){
       ${cat.tools.map(t => `
         <a class="tool-tile" style="--accent:${t.accent}" href="${t.url}"${t.newTab ? ' target="_blank" rel="noopener"' : ""}>
           <div class="tile-icon-wrap">
-            <div class="tile-icon" style="font-size:calc(${iconFontSize(t.iconLabel)} * var(--icon-scale, 1))">${t.iconLabel}</div>
+            <div class="tile-icon${t.iconSub ? " has-sub" : ""}" style="font-size:calc(${iconFontSize(t.iconLabel)} * var(--icon-scale, 1))">${t.iconLabel}${t.iconSub ? `<span class="icon-sub">${t.iconSub}</span>` : ""}</div>
             ${t.badge ? `<span class="tile-badge">${t.badge}</span>` : ""}
           </div>
           <div class="tile-content">

@@ -6,36 +6,36 @@
  * ============================================================ */
 
 /* ---- 工具清單（分類 → 工具）：每排左邊放浸染類，右邊放 CPB／連續類 ----
- * 選填欄位：short＝手機版顯示的短名稱（名稱太長、手機上會換行時才填）、badge＝圖示角落小標籤（英文，例如 Beta）、
+ * 選填欄位：iconSub＝圖示裡第二行小字（同類工具要區分時用）、short＝手機版顯示的短名稱（名稱太長、手機上會換行時才填）、badge＝圖示角落小標籤（英文，例如 Beta）、
  *          note＝名稱下方一行小字、newTab＝另開分頁 */
 const TOOL_CATEGORIES = [
   {
     title: "試染與配方工具",
     tools: [
-      { name: "浸染試染工具", url: "https://ecictechdiv.github.io/Exhaust-Production/", accent: "var(--exhaust)", iconLabel: "Exhaust" },
-      { name: "CPB試染工具", url: "https://ecictechdiv.github.io/CPB-Recipe-Calculator/", accent: "var(--cpb)", iconLabel: "CPB" }
+      { name: "浸染試染工具", short: "浸染試染", url: "https://ecictechdiv.github.io/Exhaust-Production/", accent: "var(--exhaust)", iconLabel: "Exhaust" },
+      { name: "CPB試染工具", short: "CPB 試染", url: "https://ecictechdiv.github.io/CPB-Recipe-Calculator/", accent: "var(--cpb)", iconLabel: "CPB" }
     ]
   },
   {
     title: "能耗與節能計算",
     tools: [
-      { name: "浸染能耗計算", short: "浸染能耗", url: "https://ecictechdiv.github.io/exhaust/", accent: "var(--dye-energy)", iconLabel: "Energy" },
-      { name: "連續水洗能耗計算", short: "連續水洗能耗", url: "https://ecictechdiv.github.io/Continuous-Washing/", accent: "var(--wash-energy)", iconLabel: "Energy" }
+      { name: "浸染能耗計算", short: "浸染能耗", url: "https://ecictechdiv.github.io/exhaust/", accent: "var(--dye-energy)", iconLabel: "Energy", iconSub: "Exhaust" },
+      { name: "連續水洗能耗計算", short: "連續水洗", url: "https://ecictechdiv.github.io/Continuous-Washing/", accent: "var(--wash-energy)", iconLabel: "Energy", iconSub: "Conti." }
     ]
   },
   {
     title: "資料查詢",
     tools: [
-      { name: "技服資料庫", url: "https://ecictechdiv.github.io/TechServiseData/", accent: "var(--tech-db)", iconLabel: "Report" },
-      { name: "CSE 色彩查詢系統", short: "CSE 色彩查詢", url: "https://cse.ecic.com.tw/", accent: "var(--cse)", iconLabel: "CSE" }
+      { name: "技服資料庫", short: "技服報告", url: "https://ecictechdiv.github.io/TechServiseData/", accent: "var(--tech-db)", iconLabel: "Report" },
+      { name: "CSE 色彩查詢系統", short: "色彩查詢", url: "https://cse.ecic.com.tw/", accent: "var(--cse)", iconLabel: "CSE" }
     ]
   },
   {
     title: "技服學習",
     tools: [
-      { name: "技服大師之路", url: "https://ecictechdiv.github.io/TechMaster/", accent: "var(--quiz)", iconLabel: "Quiz" },
+      { name: "技服大師之路", short: "大師之路", url: "https://ecictechdiv.github.io/TechMaster/", accent: "var(--quiz)", iconLabel: "Quiz" },
       // Gemini Notebook：公司帳號登入、有被分享的人才能開；連結不要帶 ?authuser=N
-      { name: "技服 AI 問答", url: "https://notebook.google.com/notebook/2487e03e-96e0-4912-b634-abdf4f9b0250", accent: "var(--ai)", iconLabel: "Q&A", badge: "Beta", newTab: true }
+      { name: "技服 AI 問答", short: "AI 問答", url: "https://notebook.google.com/notebook/2487e03e-96e0-4912-b634-abdf4f9b0250", accent: "var(--ai)", iconLabel: "Q&A", badge: "Beta", newTab: true }
     ]
   }
 ];
