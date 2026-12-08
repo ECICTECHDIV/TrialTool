@@ -13,9 +13,9 @@
 <title>紡織技術服務工具箱</title>
 
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#A92B37">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="紡織技術服務工具箱">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -414,13 +414,78 @@
   /* v39：Beta 等小標籤改放在磚塊右上角 */
   .tool-tile .tile-badge{top:8px;right:8px;}
   @media (max-width:639px){ .tool-tile .tile-badge{top:6px;right:6px;} .tool-tile .tile-en{font-size:.6rem;letter-spacing:-.02em;} }
+
+  /* ============================================================
+   * v41：官網酒紅頁首＋白色永光 Logo；工具改成 iPhone「設定」式分組清單
+   * ============================================================ */
+  :root{--red:#A92B37;--red-deep:#8E2230;--red-soft:#F7ECEE;--bg:#F2F2F7;}
+  header{
+    background:var(--red);color:#fff;border-bottom:none;box-shadow:none;
+    padding:calc(env(safe-area-inset-top) + 14px) 20px 14px;
+  }
+  .header-inner{display:flex;align-items:center;gap:14px;}
+  header .brand-logo{height:44px;width:auto;flex:0 0 auto;color:#fff;display:block;}
+  header .brand-text{border-left:1px solid rgba(255,255,255,.35);padding-left:14px;min-width:0;}
+  header h1{font-size:1.06rem;font-weight:800;line-height:1.25;letter-spacing:.03em;margin:0;white-space:nowrap;}
+  header .eyebrow{color:rgba(255,255,255,.82);font-size:.66rem;font-weight:600;letter-spacing:.02em;margin:3px 0 0;white-space:nowrap;}
+  @media (min-width:640px){
+    header{padding:calc(env(safe-area-inset-top) + 18px) 0 18px;}
+    .header-inner{padding:0 24px;gap:18px;}
+    header .brand-logo{height:52px;}
+    header .brand-text{padding-left:18px;}
+    header h1{font-size:1.3rem;}
+    header .eyebrow{font-size:.7rem;}
+  }
+
+  /* 分類標題：灰色小字（像 iPhone 設定的分組標題） */
+  .tool-cat .category-title,.tool-cat:first-child .category-title{margin:14px 16px 6px;}
+  .tool-cat:first-child .category-title{margin-top:0;}
+  .category-title .zh{font-size:.74rem;font-weight:700;color:#8A8A90;letter-spacing:.02em;}
+
+  /* 工具清單：一張白卡、一行一個工具 */
+  .tool-list{background:var(--surface);border-radius:14px;overflow:hidden;}
+  .tool-row{
+    position:relative;display:flex;align-items:center;gap:12px;
+    min-height:48px;padding:6px 14px;
+    color:var(--ink);text-decoration:none;
+    transition:background .15s;
+  }
+  .tool-row + .tool-row::before{content:"";position:absolute;top:0;left:60px;right:0;border-top:1px solid #EDEDF0;}
+  .tool-row:active{background:#EDEDF0;}
+  @media (hover:hover){ .tool-row:hover{background:#F7F7F9;} }
+  .row-icon{
+    width:34px;height:34px;flex:0 0 auto;border-radius:9px;
+    display:flex;align-items:center;justify-content:center;color:#fff;
+  }
+  .row-icon svg{width:21px;height:21px;display:block;}
+  .row-icon.text{font-size:.6rem;font-weight:800;}
+  .row-name{flex:1;min-width:0;font-size:.95rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .row-badge{
+    flex:0 0 auto;font-size:.58rem;font-weight:800;letter-spacing:.03em;line-height:1;
+    color:var(--ink-soft);border:1px solid #D5D9DE;border-radius:999px;padding:3px 7px;
+  }
+  .row-chevron{flex:0 0 auto;color:#C4C4C8;font-size:1.35rem;line-height:1;margin-top:-2px;}
+
+  .shell{padding-top:18px;}
+  .docs-section{margin-top:24px;}
+  @media (max-width:639px){ .shell{padding:14px 16px 0;} .docs-section{margin-top:18px;} footer{margin-top:0;padding-top:10px;line-height:1.75;} .tool-row{min-height:46px;} }
+  /* 電腦寬螢幕：分類兩欄並排（沿用 #toolCategories 的 grid） */
+  @media (min-width:1024px){
+    .shell{padding-top:26px;}
+    #toolCategories{row-gap:4px;}
+    .tool-cat:nth-child(n+3) .category-title{margin-top:18px;}
+    .tool-cat .category-title{margin:0 16px 6px;}
+  }
 </style>
 </head>
 <body>
 <header>
   <div class="header-inner">
-    <p class="eyebrow">Everlight Chemical · Tech. Marketing &amp; Service Div.</p>
-    <h1>紡織技術服務工具箱</h1>
+    <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Everlight Chemical" viewBox="0 -5.5 129 83.5"><path d="M23.53 76.81C19.67 76.81 16.05 74.86 16.05 70.48L16.05 65.14C16.05 60.83 19.54 58.67 23.41 58.67C26.83 58.67 30.55 60.39 30.55 64.45L30.55 65.29L26.41 65.29L26.41 64.87C26.41 63.05 24.86 62.26 23.51 62.26C21.96 62.26 20.45 63.07 20.45 65.07L20.45 70.39C20.45 72.18 21.76 73.21 23.55 73.21C24.91 73.21 26.41 72.45 26.41 70.6L26.41 70.19L30.55 70.19L30.55 71.04C30.55 75.09 26.93 76.81 23.53 76.81" fill="currentColor"/><path d="M41.28 76.52L41.28 68.96C41.28 67.66 40.78 66.52 39.28 66.52C38.08 66.52 37.19 67.41 37.19 69.2L37.19 76.52L33.13 76.52L33.13 58.97L37.19 58.97L37.19 65.29L37.24 65.29C38.2 63.92 39.53 63.29 41.08 63.29C43.4 63.29 45.34 64.67 45.34 67.56L45.34 76.52L41.28 76.52" fill="currentColor"/><path d="M55.92 68.29C55.92 66.94 54.96 66.37 53.93 66.37C52.77 66.37 51.81 67.01 51.81 68.46L51.81 68.94L55.92 68.94L55.92 68.29M51.81 71.37L51.81 71.66C51.81 72.99 53.46 73.69 54.77 73.69C55.94 73.69 57.38 73.06 57.93 72.82L59.14 75.7C57.86 76.39 56.51 76.83 54.1 76.83C51 76.83 47.67 75.26 47.67 71.55L47.67 68.96C47.67 65.12 50.77 63.29 53.87 63.29C56.91 63.29 59.86 64.95 59.86 68.12L59.86 71.37L51.81 71.37" fill="currentColor"/><path d="M78.37 76.52L78.37 68.96C78.37 67.73 78 66.52 76.42 66.52C75.16 66.52 74.43 67.56 74.43 69.11L74.43 76.52L70.36 76.52L70.36 68.98C70.36 67.8 70.05 66.52 68.4 66.52C67.48 66.52 66.4 67.27 66.4 69.03L66.4 76.52L62.32 76.52L62.32 63.57L66.28 63.57L66.28 65.27L66.33 65.27C67.29 63.93 68.62 63.29 70.27 63.29C71.82 63.29 73.27 63.86 74.01 65.32L74.06 65.29C75.05 63.97 76.42 63.29 78.17 63.29C80.26 63.29 82.43 64.45 82.43 67.39L82.43 76.52L78.37 76.52" fill="currentColor"/><path d="M85.35 63.57h4.07v12.96h-4.07zM85.35 58.81h4.07v3.03h-4.07z" fill="currentColor"/><path d="M98.18 76.83C95.07 76.83 91.9 75.26 91.9 71.55L91.9 68.96C91.9 65.14 95 63.29 98.1 63.29C101.13 63.29 104.08 64.92 104.08 68.12L104.08 68.69L100.14 68.69L100.14 68.29C100.14 66.94 99.18 66.37 98.15 66.37C97.02 66.37 96.03 66.99 96.03 68.46L96.03 71.66C96.03 72.99 96.9 73.78 98.2 73.78C99.21 73.78 100.12 73.21 100.12 71.86L100.12 71.52L104.08 71.52L104.08 72.1C104.08 75.31 101.2 76.83 98.18 76.83" fill="currentColor"/><path d="M112.11 71.07C110.94 71.07 110.07 71.42 110.07 72.47C110.07 73.32 110.61 73.88 111.87 73.88C113.34 73.88 113.99 73.04 114.03 71.81L114.05 71.07L112.11 71.07M114.43 76.52C114.43 76.41 114.31 75.18 114.31 75.06L114.2 75.06C113.12 76.52 111.59 76.79 110.29 76.79C107.81 76.79 106.01 75.46 106.01 73.02C106.01 69.97 109.18 68.81 111.79 68.81L114.05 68.81L114.05 67.8C114.05 66.76 113.34 66.18 112.04 66.18C110.74 66.18 110.12 66.79 110.12 67.48L110.12 67.87L106.5 67.87L106.5 67.41C106.5 64.6 109.31 63.29 112.26 63.29C115.24 63.29 118.09 64.48 118.09 67.75L118.09 73.66C118.09 74.64 118.24 76.27 118.34 76.52L114.43 76.52" fill="currentColor"/><path d="M124.24 76.76C121.51 76.76 120.56 74.97 120.56 73.21L120.56 58.97L124.64 58.97L124.64 72.23C124.64 72.8 124.82 73.21 125.66 73.21C126.03 73.21 126.38 73.17 126.85 73.12L126.85 76.35C126.11 76.56 125.13 76.76 124.24 76.76" fill="currentColor"/><path d="M109.27 15.33L100.98 20.11L92.7 15.33L92.7 5.76L100.99 0.97L109.27 5.76L109.27 15.33M100.99 -4.97L87.55 2.79L87.55 18.3L100.98 26.05L114.42 18.3L114.42 2.79L100.99 -4.97" fill="currentColor"/><path d="M100.98 18.2L94.35 14.37L94.35 6.72L100.99 2.89L107.62 6.72L107.62 14.37L100.98 18.2" fill="currentColor"/><path d="M1.1 52.03L1.1 28.2L14.02 28.2L14.02 31.77L5.48 31.77L5.48 35.11L12.66 35.11L12.66 38.66L5.48 38.66L5.48 48.44L14.07 48.44L14.07 52.03L1.1 52.03" fill="currentColor"/><path d="M21.4 51.63L17.27 51.63L12.66 38.66L16.97 38.66L19.46 46.86L19.53 46.86L22.04 38.66L25.85 38.66L21.4 51.63" fill="currentColor"/><path d="M35.33 43.38C35.33 42.04 34.38 41.47 33.34 41.47C32.18 41.47 31.22 42.11 31.22 43.56L31.22 44.02L35.33 44.02L35.33 43.38M31.22 46.45L31.22 46.76C31.22 48.09 32.87 48.77 34.18 48.77C35.36 48.77 36.78 48.16 37.35 47.91L38.56 50.79C37.28 51.48 35.93 51.93 33.52 51.93C30.41 51.93 27.09 50.35 27.09 46.63L27.09 44.05C27.09 40.21 30.19 38.39 33.29 38.39C36.32 38.39 39.27 40.03 39.27 43.21L39.27 46.45L31.22 46.45" fill="currentColor"/><path d="M48.68 41.96C47.15 41.96 45.75 42.76 45.75 44.86L45.75 51.6L41.68 51.6L41.68 38.66L45.64 38.66L45.64 40.8L45.69 40.8C46.19 39.91 47.17 39.07 48.3 38.68C48.75 38.53 49.41 38.46 49.85 38.46C50.15 38.46 50.57 38.49 50.91 38.56L50.91 42.06C50.49 42.01 48.84 41.96 48.68 41.96" fill="currentColor"/><path d="M56.42 51.85C53.69 51.85 52.76 50.05 52.76 48.31L52.76 34.06L56.81 34.06L56.81 47.32C56.81 47.88 57.01 48.31 57.85 48.31C58.22 48.31 58.57 48.26 59.03 48.21L59.03 51.43C58.29 51.65 57.31 51.85 56.42 51.85" fill="currentColor"/><path d="M61.2 38.66h4.06v12.94h-4.06zM61.2 33.91h4.06v3.03h-4.06z" fill="currentColor"/><path d="M76.26 43.56C76.26 42.11 75.1 41.49 74.02 41.49C73.01 41.49 71.98 42.11 71.98 43.7L71.98 46.19C71.98 47.54 72.94 48.26 74.09 48.26C75.13 48.26 76.26 47.67 76.26 46.04L76.26 43.56M73.67 56.4C71.48 56.4 69.44 55.84 68.08 54.44L70.33 52.09C71.24 52.81 72.4 53.26 73.57 53.26C75.37 53.26 76.26 52.2 76.26 50.65L76.26 49.42L76.21 49.42C75.35 50.65 74.12 51.09 72.74 51.09C69.68 51.09 67.9 49.34 67.9 46.33L67.9 43.34C67.9 40.36 70.1 38.39 72.94 38.39C74.22 38.39 75.59 39 76.31 39.94L76.33 39.94L76.33 38.66L80.27 38.66L80.27 50.52C80.27 54.19 77.86 56.4 73.67 56.4" fill="currentColor"/><path d="M91.37 51.6L91.37 44.05C91.37 42.74 90.88 41.61 89.37 41.61C88.17 41.61 87.29 42.5 87.29 44.3L87.29 51.6L83.22 51.6L83.22 34.06L87.29 34.06L87.29 40.38L87.33 40.38C88.29 39 89.62 38.39 91.17 38.39C93.48 38.39 95.43 39.77 95.43 42.64L95.43 51.6L91.37 51.6" fill="currentColor"/><path d="M103.03 41.79L103.03 47.27C103.03 48.09 103.33 48.45 104.58 48.45C104.98 48.45 105.57 48.36 105.74 48.33L105.74 51.43C104.82 51.68 103.63 51.82 102.88 51.82C100.91 51.82 98.99 51.01 98.99 48.31L98.99 41.79L97.33 41.79L97.33 38.81L98.97 38.81L98.97 35.16L103.03 35.16L103.03 38.81L105.79 38.81L105.79 41.79L103.03 41.79" fill="currentColor"/></svg>
+    <div class="brand-text">
+      <h1>紡織技術服務工具箱</h1>
+      <p class="eyebrow">Tech. Marketing &amp; Service Div.</p>
+    </div>
   </div>
 </header>
 

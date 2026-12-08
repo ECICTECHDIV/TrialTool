@@ -29,31 +29,29 @@ function iconFontSize(label){
   return "0.62rem";
 }
 
-/* ---- 渲染工具分類清單 ---- */
+/* ---- 渲染工具清單（v41：iPhone「設定」式分組清單）----
+ * 每個分類一張白色圓角卡，一個工具一行：實心色塊圖示＋全名＋（Beta）＋ ›
+ * 圖示：data.js 的 iconSvg（線條），色塊底色用 accent，線條白色 */
+function toolIcon(t){
+  if(!t.iconSvg) return `<span class="row-icon text" style="background:${t.accent}">${t.iconLabel || ""}</span>`;
+  // 線條圖示裡若有寫死的淡底色（例如 CPB 布捲的填色），換成色塊本身的顏色
+  const svg = t.iconSvg.replace(/fill="#[0-9A-Fa-f]{6}"/g, `fill="${t.accent}"`);
+  return `<span class="row-icon" style="background:${t.accent}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg}</svg></span>`;
+}
 function renderToolCategories(){
   const container = document.getElementById("toolCategories");
-  // 每個分類包成一個 .tool-cat；手機版會變成卡片，2 個工具的分類兩兩並排
   container.innerHTML = TOOL_CATEGORIES.map(cat => `
-    <section class="tool-cat" style="--n:${cat.tools.length}" data-n="${cat.tools.length}">
-    <div class="category-title"><span class="zh">${cat.title}</span>${cat.en ? `<span class="en">${cat.en}</span>` : ""}</div>
-    <div class="tool-grid">
-      ${cat.tools.map(t => `
-        <a class="tool-tile" style="--accent:${t.accent}" href="${t.url}"${t.newTab ? ' target="_blank" rel="noopener"' : ""}>
-          <div class="tile-icon-wrap">
-            ${t.iconSvg
-              ? `<div class="tile-icon line" style="background:${t.iconBg};color:${t.accent}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.iconSvg}</svg></div>`
-              : `<div class="tile-icon${t.iconSub ? " has-sub" : ""}" style="font-size:calc(${iconFontSize(t.iconLabel)} * var(--icon-scale, 1))">${t.iconLabel}${t.iconSub ? `<span class="icon-sub">${t.iconSub}</span>` : ""}</div>`}
-          </div>
-          <div class="tile-content">
-            <div class="tile-name">${t.short ? `<span class="name-full">${t.name}</span><span class="name-short">${t.short}</span>` : t.name}</div>
-            ${t.en ? `<div class="tile-en">${t.en}</div>` : ""}
-            ${t.note ? `<div class="tile-note">${t.note}</div>` : ""}
-          </div>
-          ${t.badge ? `<span class="tile-badge">${t.badge}</span>` : ""}
-          <span class="tile-arrow">›</span>
-        </a>
-      `).join("")}
-    </div>
+    <section class="tool-cat">
+      <div class="category-title"><span class="zh">${cat.title}</span></div>
+      <div class="tool-list">
+        ${cat.tools.map(t => `
+          <a class="tool-row" href="${t.url}"${t.newTab ? ' target="_blank" rel="noopener"' : ""}>
+            ${toolIcon(t)}
+            <span class="row-name">${t.name}</span>
+            ${t.badge ? `<span class="row-badge">${t.badge}</span>` : ""}
+            <span class="row-chevron" aria-hidden="true">›</span>
+          </a>`).join("")}
+      </div>
     </section>
   `).join("");
 }
