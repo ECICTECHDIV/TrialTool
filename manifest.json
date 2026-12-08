@@ -1,13 +1,13 @@
 {
   "name": "紡織技術服務工具箱",
   "short_name": "技服工具箱",
-  "description": "試染工具・能耗計算・技服資料庫・技術手冊與產品 DM",
+  "description": "試染工具・能耗計算・技服資料庫・技服學習・技術手冊與產品 DM",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#FAFAFA",
-  "theme_color": "#C81E1E",
+  "background_color": "#F5F6F8",
+  "theme_color": "#FFFFFF",
   "lang": "zh-Hant",
   "icons": [
     {

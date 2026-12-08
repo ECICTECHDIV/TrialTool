@@ -78,7 +78,8 @@
   }
   header h1{margin:0;font-size:1.45rem;font-weight:800;letter-spacing:.02em;}
   @media (min-width:640px){
-    header{padding:calc(env(safe-area-inset-top) + 26px) 24px 24px;}
+    header{padding:calc(env(safe-area-inset-top) + 26px) 0 24px;}
+    .header-inner{padding:0 24px;}   /* 跟下方內容（.shell 左右 24px）左邊對齊 */
     header h1{font-size:1.6rem;}
   }
 
@@ -112,11 +113,8 @@
     overflow:hidden;
     transition:box-shadow .2s ease, transform .15s ease, border-color .2s ease;
   }
-  /* 底部一條細的識別色線 */
-  .tool-tile::after{
-    content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
-    background:var(--accent);opacity:.9;
-  }
+  /* v36：拿掉識別色細條，顏色只留在圖示上 */
+  .tool-tile::after{display:none;}
   .tool-tile:active{transform:scale(.97);}
   .tool-tile .tile-icon-wrap{position:relative;flex:0 0 auto;}
   .tool-tile .tile-icon{
@@ -149,7 +147,6 @@
       padding:16px 16px 16px 16px;
       text-align:left;
     }
-    .tool-tile::after{top:0;bottom:0;right:auto;width:3px;height:auto;}
     .tool-tile .tile-icon{width:52px;height:52px;}
     .tool-tile .tile-content{flex:1;}
     .tool-tile .tile-name{font-size:1rem;}
@@ -170,10 +167,10 @@
 
   /* ---- 手機（640px 以下）：四排、一排兩個磚塊（圖示在左、名稱在右），名稱用四字短名稱 ---- */
   @media (max-width:639px){
-    header{padding:calc(env(safe-area-inset-top) + 14px) 18px 13px;}
+    header{padding:calc(env(safe-area-inset-top) + 14px) 16px 13px;}
     header .eyebrow{font-size:.62rem;margin-bottom:2px;}
     header h1{font-size:1.18rem;}
-    .shell{padding:16px 14px 8px;}
+    .shell{padding:16px 16px 8px;}
     .tool-cat .category-title{margin:16px 2px 8px;}
     .tool-cat:first-child .category-title{margin-top:0;}
     .category-title .zh{font-size:.8rem;color:var(--ink-soft);}
@@ -190,6 +187,27 @@
     .tile-name .name-short{display:inline;}
     .tool-tile .tile-badge{top:-6px;right:-8px;font-size:.5rem;padding:2px 5px;}
     .docs-section{margin-top:22px;}
+  }
+
+  /* ---- 電腦寬螢幕（1024px 以上）：內容加寬、兩個分類並排（一排四個磚塊）、文件清單兩欄 ---- */
+  @media (min-width:1024px){
+    .header-inner,.shell,footer{max-width:1080px;}
+    #toolCategories{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;}
+    .tool-cat .category-title,.tool-cat:first-child .category-title{margin:0 2px 12px;}
+    .tool-cat:nth-child(n+3) .category-title{margin-top:26px;}
+    .tool-grid{gap:12px;}
+    .tool-tile{padding:14px;gap:14px;}
+    .tool-tile .tile-icon{width:48px;height:48px;}
+    .tool-tile .tile-name{font-size:.95rem;}
+    .tool-tile .tile-arrow{display:none;}
+    .docs-section{margin-top:30px;}
+    .doc-shelf{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;}
+    .doc-row + .doc-row .doc-link{border-top:none;}
+    .doc-row .doc-link{border-bottom:1px solid #F0F1F3;}
+  }
+  /* 1024–1199px：磚塊比較窄，名稱字稍微縮小，避免「連續水洗能耗計算」換行 */
+  @media (min-width:1024px) and (max-width:1199px){
+    .tool-tile .tile-name{font-size:.86rem;}
   }
 
   /* ---- 文件資料 ---- */
