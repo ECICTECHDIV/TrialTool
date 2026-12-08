@@ -393,6 +393,27 @@
     margin-left:6px;font-size:.68rem;font-weight:700;color:#8A6A12;
     background:#FBF1D6;border-radius:999px;padding:2px 8px;vertical-align:1px;
   }
+
+  /* ---- v38：線條圖示（淡底色方塊＋同色系線條）＋英文副標＋灰色分類標題 ---- */
+  .tool-tile{box-shadow:none;}
+  .tool-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  .tool-tile .tile-content{min-width:0;}
+  .tool-tile .tile-icon.line{width:52px;height:52px;border-radius:14px;padding:12px;}
+  .tool-tile .tile-icon.line svg{display:block;width:100%;height:100%;}
+  .tool-tile .tile-en{font-size:.7rem;color:var(--ink-faint);font-weight:500;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .category-title .zh{font-size:.82rem;font-weight:800;color:var(--ink-soft);}
+  .docs-title{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.95rem;margin:0 2px 10px;color:var(--ink);}
+  .docs-title svg{width:20px;height:20px;color:var(--ink-soft);}
+  @media (min-width:640px){ .tool-tile .tile-name{font-size:.98rem;} }
+  @media (min-width:1024px) and (max-width:1199px){ .tool-tile .tile-name{font-size:.9rem;} }
+  @media (max-width:639px){
+    .tool-tile{padding:12px 10px;gap:10px;}
+    .tool-tile .tile-icon.line{width:46px;height:46px;padding:9px;}
+    .tool-tile .tile-name{font-size:.98rem;}
+  }
+  /* v39：Beta 等小標籤改放在磚塊右上角 */
+  .tool-tile .tile-badge{top:8px;right:8px;}
+  @media (max-width:639px){ .tool-tile .tile-badge{top:6px;right:6px;} .tool-tile .tile-en{font-size:.6rem;letter-spacing:-.02em;} }
 </style>
 </head>
 <body>
@@ -408,6 +429,7 @@
 
   <!-- 文件資料：搜尋框 + 分段選擇器（技術手冊／產品 DM／迷你卡）；離線狀態在頁尾 -->
   <div class="docs-section">
+    <div class="docs-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>技術文件庫</div>
     <div class="search-box" id="searchBox">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       <input type="search" id="docSearch" placeholder="搜尋文件，例如 FC、ERC、Black" autocomplete="off" enterkeyhint="search">

@@ -40,13 +40,16 @@ function renderToolCategories(){
       ${cat.tools.map(t => `
         <a class="tool-tile" style="--accent:${t.accent}" href="${t.url}"${t.newTab ? ' target="_blank" rel="noopener"' : ""}>
           <div class="tile-icon-wrap">
-            <div class="tile-icon${t.iconSub ? " has-sub" : ""}" style="font-size:calc(${iconFontSize(t.iconLabel)} * var(--icon-scale, 1))">${t.iconLabel}${t.iconSub ? `<span class="icon-sub">${t.iconSub}</span>` : ""}</div>
-            ${t.badge ? `<span class="tile-badge">${t.badge}</span>` : ""}
+            ${t.iconSvg
+              ? `<div class="tile-icon line" style="background:${t.iconBg};color:${t.accent}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.iconSvg}</svg></div>`
+              : `<div class="tile-icon${t.iconSub ? " has-sub" : ""}" style="font-size:calc(${iconFontSize(t.iconLabel)} * var(--icon-scale, 1))">${t.iconLabel}${t.iconSub ? `<span class="icon-sub">${t.iconSub}</span>` : ""}</div>`}
           </div>
           <div class="tile-content">
             <div class="tile-name">${t.short ? `<span class="name-full">${t.name}</span><span class="name-short">${t.short}</span>` : t.name}</div>
+            ${t.en ? `<div class="tile-en">${t.en}</div>` : ""}
             ${t.note ? `<div class="tile-note">${t.note}</div>` : ""}
           </div>
+          ${t.badge ? `<span class="tile-badge">${t.badge}</span>` : ""}
           <span class="tile-arrow">›</span>
         </a>
       `).join("")}

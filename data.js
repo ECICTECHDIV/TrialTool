@@ -12,30 +12,30 @@ const TOOL_CATEGORIES = [
   {
     title: "試染與配方工具",
     tools: [
-      { name: "浸染試染工具", short: "浸染試染", url: "https://ecictechdiv.github.io/Exhaust-Production/", accent: "var(--exhaust)", iconLabel: "Exhaust" },
-      { name: "CPB試染工具", short: "CPB 試染", url: "https://ecictechdiv.github.io/CPB-Recipe-Calculator/", accent: "var(--cpb)", iconLabel: "CPB" }
+      { name: "浸染試染工具", short: "浸染試染", url: "https://ecictechdiv.github.io/Exhaust-Production/", accent: "#1F8A6A", iconBg: "#E5F3EE", iconSvg: "<path d=\"M8.5 2.5h7\"/><path d=\"M5.3 15.6c2.2-1.2 4.4-1.2 6.7 0s4.5 1.2 6.7 0a6.75 6.75 0 0 1-13.4 0z\" fill=\"currentColor\" fill-opacity=\".3\" stroke=\"none\"/><path d=\"M10 4.5v4.2a7 7 0 1 0 4 0V4.5\"/>", iconLabel: "Exhaust" },
+      { name: "CPB試染工具", short: "CPB 試染", url: "https://ecictechdiv.github.io/CPB-Recipe-Calculator/", accent: "#2563A6", iconBg: "#E5EEF8", iconSvg: "<circle cx=\"12\" cy=\"8.5\" r=\"7\" fill=\"currentColor\" fill-opacity=\".2\"/><circle cx=\"12\" cy=\"8.5\" r=\"7\"/><path d=\"M12 4.6a3.9 3.9 0 1 1-3.9 3.9\" opacity=\".55\"/><circle cx=\"12\" cy=\"8.5\" r=\"1.5\"/><path d=\"M9.4 16.4L6.5 22.5M14.6 16.4l2.9 6.1M8 20h8\"/>", iconLabel: "CPB" }
     ]
   },
   {
     title: "能耗與節能計算",
     tools: [
-      { name: "浸染能耗計算", short: "浸染能耗", url: "https://ecictechdiv.github.io/exhaust/", accent: "var(--dye-energy)", iconLabel: "Energy", iconSub: "Exhaust" },
-      { name: "連續水洗能耗計算", short: "連續水洗", url: "https://ecictechdiv.github.io/Continuous-Washing/", accent: "var(--wash-energy)", iconLabel: "Energy", iconSub: "Conti." }
+      { name: "浸染能耗計算", short: "浸染能耗", url: "https://ecictechdiv.github.io/exhaust/", accent: "#A67530", iconBg: "#F6EEE2", iconSvg: "<path d=\"M2.5 21.5h19\"/><path d=\"M4 21.5V13.5l4.5 3v-3l4.5 3v-3l4.5 3V10h2.5v11.5\" fill=\"currentColor\" fill-opacity=\".15\"/><circle cx=\"19\" cy=\"5.2\" r=\"2.1\" fill=\"currentColor\" fill-opacity=\".15\"/><circle cx=\"13.3\" cy=\"3.3\" r=\"1.4\" fill=\"currentColor\" fill-opacity=\".15\"/>", iconLabel: "Energy", iconSub: "Exhaust" },
+      { name: "連續水洗能耗計算", short: "連續水洗", url: "https://ecictechdiv.github.io/Continuous-Washing/", accent: "#0E7FA6", iconBg: "#E2F0F6", iconSvg: "<path d=\"M1.5 2.5h21\"/><path d=\"M4.95 5l-1 2M8.35 5l-1 2M6.75 8.8l-1 2M17.45 5l-1 2M20.85 5l-1 2M19.25 8.8l-1 2\"/><path d=\"M1.5 16.5h8.5v3.3a1.5 1.5 0 0 1-1.5 1.5h-5.50a1.5 1.5 0 0 1-1.5-1.5zM14 16.5h8.5v3.3a1.5 1.5 0 0 1-1.5 1.5h-5.50a1.5 1.5 0 0 1-1.5-1.5z\" fill=\"currentColor\" fill-opacity=\".25\" stroke=\"none\"/><path d=\"M1.5 13v6.8a1.5 1.5 0 0 0 1.5 1.5h5.50a1.5 1.5 0 0 0 1.5-1.5V13M14 13v6.8a1.5 1.5 0 0 0 1.5 1.5h5.50a1.5 1.5 0 0 0 1.5-1.5V13\"/>", iconLabel: "Energy", iconSub: "Conti." }
     ]
   },
   {
     title: "資料查詢",
     tools: [
-      { name: "技服資料庫", short: "技服報告", url: "https://ecictechdiv.github.io/TechServiseData/", accent: "var(--tech-db)", iconLabel: "Report" },
-      { name: "CSE 色彩查詢系統", short: "色彩查詢", url: "https://cse.ecic.com.tw/", accent: "var(--cse)", iconLabel: "CSE" }
+      { name: "技服資料庫", short: "技服報告", url: "https://ecictechdiv.github.io/TechServiseData/", accent: "#57534A", iconBg: "#EFEEEA", iconSvg: "<path d=\"M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z\"/><path d=\"M14 3v5h5\"/><path d=\"M9 13h6M9 17h6\"/>", iconLabel: "Report" },
+      { name: "CSE 色彩查詢系統", short: "色彩查詢", url: "https://cse.ecic.com.tw/", accent: "#4A5A73", iconBg: "#ECEFF4", iconSvg: "<path d=\"M12 3a9 9 0 1 0 0 18c1.3 0 2-.8 2-1.8 0-1.4-1.2-1.7-1.2-3 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.2-4-7.5-9-7.5z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1.2\"/><circle cx=\"10.5\" cy=\"7\" r=\"1.2\"/><circle cx=\"15\" cy=\"7.5\" r=\"1.2\"/>", iconLabel: "CSE" }
     ]
   },
   {
     title: "技服學習",
     tools: [
-      { name: "技服大師之路", short: "大師之路", url: "https://ecictechdiv.github.io/TechMaster/", accent: "var(--quiz)", iconLabel: "Quiz" },
+      { name: "技服大師之路", short: "大師之路", url: "https://ecictechdiv.github.io/TechMaster/", accent: "#6E5A9A", iconBg: "#EEEAF6", iconSvg: "<path d=\"M12 6c-2.5-1.6-5.5-1.8-9-1v14c3.5-.8 6.5-.6 9 1 2.5-1.6 5.5-1.8 9-1V5c-3.5-.8-6.5-.6-9 1z\"/><path d=\"M12 6v14\"/>", iconLabel: "Quiz" },
       // Gemini Notebook：公司帳號登入、有被分享的人才能開；連結不要帶 ?authuser=N
-      { name: "技服 AI 問答", short: "AI 問答", url: "https://notebook.google.com/notebook/2487e03e-96e0-4912-b634-abdf4f9b0250", accent: "var(--ai)", iconLabel: "Q&A", badge: "Beta", newTab: true }
+      { name: "技服 AI 問答", short: "AI 問答", url: "https://notebook.google.com/notebook/2487e03e-96e0-4912-b634-abdf4f9b0250", accent: "#9A4F72", iconBg: "#F5E9EF", iconSvg: "<path d=\"M4.5 7h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9.5l-3.5 3v-3H4.5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z\"/><path d=\"M19.5 1.8l.75 1.95 1.95.75-1.95.75-.75 1.95-.75-1.95-1.95-.75 1.95-.75z\" fill=\"currentColor\"/>", iconLabel: "Q&A", badge: "Beta", newTab: true }
     ]
   }
 ];
