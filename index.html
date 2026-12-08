@@ -45,6 +45,8 @@
     --wash-energy:#0E7FA6;  /* 連續水洗能耗 - 藍色（取自工具圖示底色） */
     --tech-db:#57534A;      /* 技服資料庫 - 暖灰（取自資料庫本身的識別色） */
     --cse:#4A5A73;          /* CSE 色彩查詢 - 石板藍灰 */
+    --quiz:#6E5A9A;         /* 技服大師之路 - 沉穩紫 */
+    --ai:#9A4F72;           /* 技服 AI 問答 - 梅紫 */
 
     font-size: clamp(17px, 15.7px + 0.17vw, 19px);
   }
@@ -113,6 +115,7 @@
     background:var(--accent);opacity:.9;
   }
   .tool-tile:active{transform:scale(.97);}
+  .tool-tile .tile-icon-wrap{position:relative;flex:0 0 auto;}
   .tool-tile .tile-icon{
     width:54px;height:54px;flex:0 0 auto;
     border-radius:14px;
@@ -123,8 +126,16 @@
     color:#fff;font-weight:800;letter-spacing:-0.02em;
     padding:2px 3px;white-space:nowrap;overflow:hidden;
   }
+  /* 圖示右上角的小標籤（例如 Beta） */
+  .tool-tile .tile-badge{
+    position:absolute;top:-7px;right:-12px;
+    font-size:.56rem;font-weight:800;letter-spacing:.04em;line-height:1;
+    color:#8A6A12;background:#FBF1D6;border:1.5px solid var(--surface);
+    border-radius:999px;padding:3px 6px;
+  }
   .tool-tile .tile-content{min-width:0;}
   .tool-tile .tile-name{font-weight:700;font-size:.92rem;line-height:1.35;margin:0;}
+  .tool-tile .tile-note{font-size:.68rem;color:var(--ink-faint);font-weight:600;margin-top:3px;line-height:1.3;}
   .tool-tile .tile-arrow{display:none;}
 
   @media (min-width:640px){
@@ -146,6 +157,45 @@
   @media (hover:hover){
     .tool-tile:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);border-color:#DDE0E4;}
     .tool-tile:hover .tile-arrow{transform:translateX(3px);color:var(--accent);}
+  }
+
+  /* 分類外框：電腦版不顯示外框，只控制標題間距 */
+  .tool-cat .category-title{margin-top:26px;}
+  .tool-cat:first-child .category-title{margin-top:0;}
+  .tile-name .name-short{display:none;}
+
+  /* ---- 手機（640px 以下）：App 桌面式版面，一打開就看得到全部工具＋文件搜尋框 ----
+   * 每個分類是一張白色卡片，裡面的工具是「圖示＋下方名稱」；
+   * 4 個工具的分類佔整排，2 個工具的分類兩兩並排 */
+  @media (max-width:639px){
+    header{padding:calc(env(safe-area-inset-top) + 16px) 18px 16px;}
+    header .eyebrow{margin-bottom:4px;font-size:.66rem;}
+    header h1{font-size:1.28rem;}
+    .shell{padding:14px 14px 20px;}
+    #toolCategories{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .tool-cat{
+      background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+      box-shadow:var(--shadow-sm);padding:11px 6px 10px;min-width:0;
+    }
+    .tool-cat[data-n="4"]{grid-column:1 / -1;}
+    .tool-cat .category-title,
+    .tool-cat:first-child .category-title{margin:0 8px 8px;}
+    .category-title .zh{font-size:.8rem;color:var(--ink-soft);}
+    .tool-cat .tool-grid{grid-template-columns:repeat(var(--n), 1fr);gap:2px;}
+    .tool-tile{
+      background:none;border:none;box-shadow:none;border-radius:12px;
+      padding:4px 2px 2px;gap:7px;overflow:visible;
+    }
+    .tool-tile::after{display:none;}
+    .tool-tile:active{background:var(--bg);}
+    .tool-tile .tile-icon{width:50px;height:50px;border-radius:14px;--icon-scale:.9;}
+    .tool-tile .tile-name{font-size:.72rem;line-height:1.3;font-weight:700;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+    .tile-name .name-full{display:none;}
+    .tile-name .name-short{display:inline;}
+    .tool-tile .tile-content{max-width:100%;}
+    .tool-tile .tile-badge{top:-6px;right:-10px;font-size:.5rem;padding:2px 5px;}
+    .docs-section{margin-top:22px;}
+    .docs-section .category-title{margin-bottom:10px;}
   }
 
   /* ---- 文件資料 ---- */
@@ -308,7 +358,7 @@
   }
   footer .site-link svg{width:14px;height:14px;}
   @media (hover:hover){ footer .site-link:hover{color:var(--red);border-color:#E9C9C9;} }
-  /* 測試中的功能：頁尾上方一行文字連結 */
+  /* 測試中的功能：頁尾上方一行文字連結（目前沒有，保留樣式備用） */
   footer .test-link{margin-bottom:12px;font-size:.82rem;}
   footer .test-link a{color:var(--ink-soft);font-weight:700;text-decoration:underline;text-underline-offset:3px;}
   footer .test-hint{font-size:.72rem;color:var(--ink-faint);margin-top:2px;line-height:1.5;}

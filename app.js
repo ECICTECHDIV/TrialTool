@@ -32,19 +32,26 @@ function iconFontSize(label){
 /* ---- 渲染工具分類清單 ---- */
 function renderToolCategories(){
   const container = document.getElementById("toolCategories");
+  // 每個分類包成一個 .tool-cat；手機版會變成卡片，2 個工具的分類兩兩並排
   container.innerHTML = TOOL_CATEGORIES.map(cat => `
+    <section class="tool-cat" style="--n:${cat.tools.length}" data-n="${cat.tools.length}">
     <div class="category-title"><span class="zh">${cat.title}</span>${cat.en ? `<span class="en">${cat.en}</span>` : ""}</div>
     <div class="tool-grid">
       ${cat.tools.map(t => `
-        <a class="tool-tile" style="--accent:${t.accent}" href="${t.url}">
-          <div class="tile-icon" style="font-size:${iconFontSize(t.iconLabel)}">${t.iconLabel}</div>
+        <a class="tool-tile" style="--accent:${t.accent}" href="${t.url}"${t.newTab ? ' target="_blank" rel="noopener"' : ""}>
+          <div class="tile-icon-wrap">
+            <div class="tile-icon" style="font-size:calc(${iconFontSize(t.iconLabel)} * var(--icon-scale, 1))">${t.iconLabel}</div>
+            ${t.badge ? `<span class="tile-badge">${t.badge}</span>` : ""}
+          </div>
           <div class="tile-content">
-            <div class="tile-name">${t.name}</div>
+            <div class="tile-name">${t.short ? `<span class="name-full">${t.name}</span><span class="name-short">${t.short}</span>` : t.name}</div>
+            ${t.note ? `<div class="tile-note">${t.note}</div>` : ""}
           </div>
           <span class="tile-arrow">›</span>
         </a>
       `).join("")}
     </div>
+    </section>
   `).join("");
 }
 

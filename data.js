@@ -5,7 +5,9 @@
  * 載入順序要排在 app.js 之前（app.js 會直接使用這裡定義的常數）。
  * ============================================================ */
 
-/* ---- 工具清單（分類 → 工具）：每排左邊放浸染類，右邊放 CPB／連續類 ---- */
+/* ---- 工具清單（分類 → 工具）：每排左邊放浸染類，右邊放 CPB／連續類 ----
+ * 選填欄位：short＝手機版顯示的短名稱（名稱太長、手機上會換行時才填）、badge＝圖示角落小標籤（英文，例如 Beta）、
+ *          note＝名稱下方一行小字、newTab＝另開分頁 */
 const TOOL_CATEGORIES = [
   {
     title: "試染與配方工具",
@@ -17,15 +19,23 @@ const TOOL_CATEGORIES = [
   {
     title: "能耗與節能計算",
     tools: [
-      { name: "浸染能耗計算", url: "https://ecictechdiv.github.io/exhaust/", accent: "var(--dye-energy)", iconLabel: "Energy" },
-      { name: "連續水洗能耗計算", url: "https://ecictechdiv.github.io/Continuous-Washing/", accent: "var(--wash-energy)", iconLabel: "Energy" }
+      { name: "浸染能耗計算", short: "浸染能耗", url: "https://ecictechdiv.github.io/exhaust/", accent: "var(--dye-energy)", iconLabel: "Energy" },
+      { name: "連續水洗能耗計算", short: "連續水洗能耗", url: "https://ecictechdiv.github.io/Continuous-Washing/", accent: "var(--wash-energy)", iconLabel: "Energy" }
     ]
   },
   {
     title: "資料查詢",
     tools: [
-      { name: "技服資料庫", url: "https://ecictechdiv.github.io/TechServiseData/", accent: "var(--tech-db)", iconLabel: "技服" },
-      { name: "CSE 色彩查詢系統", url: "https://cse.ecic.com.tw/", accent: "var(--cse)", iconLabel: "CSE" }
+      { name: "技服資料庫", url: "https://ecictechdiv.github.io/TechServiseData/", accent: "var(--tech-db)", iconLabel: "Report" },
+      { name: "CSE 色彩查詢系統", short: "CSE 色彩查詢", url: "https://cse.ecic.com.tw/", accent: "var(--cse)", iconLabel: "CSE" }
+    ]
+  },
+  {
+    title: "技服學習",
+    tools: [
+      { name: "技服大師之路", url: "https://ecictechdiv.github.io/TechMaster/", accent: "var(--quiz)", iconLabel: "Quiz" },
+      // Gemini Notebook：公司帳號登入、有被分享的人才能開；連結不要帶 ?authuser=N
+      { name: "技服 AI 問答", url: "https://notebook.google.com/notebook/2487e03e-96e0-4912-b634-abdf4f9b0250", accent: "var(--ai)", iconLabel: "Q&A", badge: "Beta", newTab: true }
     ]
   }
 ];
@@ -106,10 +116,7 @@ const MINI_LINKS = [
 
 /* ---- 頁尾：官網連結與最後更新日期（每次更新工具箱記得改日期） ---- */
 const SITE_LINK = { url: "https://everlight-ccbu.com/", label: "永光色料官網" };
-const LAST_UPDATED = "2026/12/04";
+const LAST_UPDATED = "2026/12/08";
 
-/* ---- 頁面最下方的測試功能連結（文字連結，不做磚塊）----
- * 技服 AI 問答：Gemini Notebook，公司帳號登入、有被分享的人才能開；連結不要帶 ?authuser=N */
-const TEST_LINKS = [
-  { label: "技服 AI 問答（Gemini）", note: "測試中", hint: "需用公司 Google 帳號登入，且已獲分享權限", url: "https://notebook.google.com/notebook/2487e03e-96e0-4912-b634-abdf4f9b0250" }
-];
+/* ---- 頁面最下方的測試功能連結（文字連結，不做磚塊）；目前沒有，技服 AI 問答已改成磚塊 ---- */
+const TEST_LINKS = [];
