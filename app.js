@@ -100,13 +100,20 @@ function renderDocTypes(){
       </div>`;
   }).join("");
 
-  // 小標題收合；使用者手動點的狀態記在 manualOpen，清除搜尋後還原
-  container.querySelectorAll(".type-toggle").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const key = btn.dataset.typeToggle;
-      setTypeOpen(key, !manualOpen[key]);
-      manualOpen[key] = !manualOpen[key];
-    });
+  // 分段選擇器：點一類就只展開那一類，再點一次收起；搜尋中點選會先清除搜尋
+  const tabs = document.getElementById("docTabs");
+  tabs.innerHTML = DOC_TYPES.map(type => {
+    const count = type.groups.reduce((n, g) => n + g.items.length, 0);
+    return `<button type="button" class="doc-tab" role="tab" data-tab="${type.key}">${type.title}<span class="cnt">${count}</span></button>`;
+  }).join("");
+  tabs.addEventListener("click", e => {
+    const btn = e.target.closest(".doc-tab");
+    if(!btn) return;
+    const key = btn.dataset.tab;
+    const input = document.getElementById("docSearch");
+    if(input.value){ input.value = ""; activeType = key; }
+    else activeType = (activeType === key) ? null : key;
+    applySearch();
   });
 
   container.addEventListener("click", e => {
@@ -115,7 +122,17 @@ function renderDocTypes(){
   });
 }
 
-const manualOpen = { manual: false, dm: false, mini: false };
+// 目前展開的文件類型（null＝全部收起）
+let activeType = null;
+
+function showActiveType(){
+  DOC_TYPES.forEach(type => {
+    const on = type.key === activeType;
+    document.querySelector(`.type-block[data-type="${type.key}"]`).style.display = on ? "" : "none";
+    setTypeOpen(type.key, on);
+  });
+  document.querySelectorAll(".doc-tab").forEach(t => t.classList.toggle("active", t.dataset.tab === activeType));
+}
 
 function setTypeOpen(key, open){
   document.querySelector(`[data-type-body="${key}"]`).style.display = open ? "block" : "none";
@@ -169,14 +186,14 @@ function applySearch(){
     total += typeHits;
     block.querySelector(`[data-count-for="${type.key}"]`).textContent = typeHits;
     if(q){
-      // 搜尋中：有結果的類型自動展開，沒結果的整塊隱藏
+      // 搜尋中：所有類型裡有結果的都展開（不受分段選擇器限制），沒結果的整塊隱藏
       block.style.display = typeHits ? "" : "none";
       setTypeOpen(type.key, typeHits > 0);
-    }else{
-      block.style.display = "";
-      setTypeOpen(type.key, manualOpen[type.key]);
     }
   });
+  document.querySelector(".docs-section").classList.toggle("searching", !!q);
+  if(q) document.querySelectorAll(".doc-tab").forEach(t => t.classList.remove("active"));
+  else showActiveType();
 
   document.getElementById("noResult").style.display = (q && total === 0) ? "block" : "none";
   document.getElementById("searchHint").textContent = q && total ? `找到 ${total} 份文件` : "";
@@ -292,19 +309,31 @@ async function showAppVersion(){
     if(!("caches" in window)) return;
     const v = (await caches.keys()).map(k => (k.match(/^toolbox-cache-v(\d+)$/) || [])[1]).filter(Boolean)
       .map(Number).sort((a, b) => b - a)[0];
-    if(v) document.getElementById("appVersion").textContent = `・程式版本 v${v}`;
+    if(v) document.getElementById("appVersion").textContent = `・v${v}`;
   }catch(e){}
 }
 
 /* ---- 頁尾：官網連結 + 最後更新日期 ---- */
 function renderFooter(){
+  // 第一行：離線狀態（點一下＝檢查文件更新）＋全部下載、更新日期與程式版本
+  // 第二行：官網連結、版權
   document.getElementById("siteFooter").innerHTML = `
     ${(typeof TEST_LINKS !== "undefined" ? TEST_LINKS : []).map(l =>
       `<div class="test-link"><a href="${l.url}" target="_blank" rel="noopener">${l.label}</a>${l.note ? `<span class="test-tag">${l.note}</span>` : ""}${l.hint ? `<div class="test-hint">${l.hint}</div>` : ""}</div>`
     ).join("")}
-    <a class="site-link" href="${SITE_LINK.url}" target="_blank" rel="noopener">${ICONS.globe}${SITE_LINK.label}</a>
-    <div>最後更新 ${LAST_UPDATED}<span id="appVersion"></span></div>
-    <div>© Everlight Chemical · Tech. Marketing &amp; Service Div.</div>`;
+    <div class="foot-line">
+      <span class="offline-bar" id="offlineBar" hidden>
+        <span class="offline-text"><span class="offline-dot"></span><span id="offlineStatus"></span></span>
+        <button type="button" class="offline-btn" id="offlineBtn">全部下載</button>
+      </span>
+      <span class="foot-sep">·</span>
+      <span>更新 ${LAST_UPDATED}<span id="appVersion"></span></span>
+    </div>
+    <div class="foot-line">
+      <a class="site-link" href="${SITE_LINK.url}" target="_blank" rel="noopener">${SITE_LINK.label}</a>
+      <span class="foot-sep">·</span>
+      <span>© Everlight Chemical</span>
+    </div>`;
 }
 
 /* ============================================================
@@ -358,7 +387,7 @@ async function refreshOffline(){
   }));
   if(downloading) return;
   const all = n === links.length;
-  document.getElementById("offlineStatus").textContent = all ? `✓ 已離線 ${n}/${links.length}` : `離線 ${n}/${links.length}`;
+  document.getElementById("offlineStatus").textContent = all ? `✓ 文件已離線 ${n}/${links.length}` : `文件離線 ${n}/${links.length}`;
   bar.classList.toggle("complete", all);
   bar.classList.toggle("partial", !all && n > 0);
   document.getElementById("offlineBtn").hidden = all;
@@ -507,10 +536,10 @@ function initOffline(){
   docTypes.addEventListener("touchstart", e => { if(e.target.closest("a.doc-link")) warmUpSW(); }, { passive: true });
   docTypes.addEventListener("pointerdown", e => { if(e.target.closest("a.doc-link")) warmUpSW(); });
   // 展開文件清單時也先叫醒一次（通常點開清單後才會點文件）
-  docTypes.addEventListener("click", e => { if(e.target.closest(".type-toggle")) warmUpSW(); });
+  document.getElementById("docTabs").addEventListener("click", e => { if(e.target.closest(".doc-tab")) warmUpSW(); });
   window.addEventListener("pageshow", warmUpSW);
   document.getElementById("offlineBtn").addEventListener("click", downloadAll);
-  // 點標題列的離線狀態（例如「✓ 已離線 40/40」）＝立刻檢查文件更新
+  // 點頁尾的離線狀態（例如「✓ 文件已離線 40/40」）＝立刻檢查文件更新
   const statusEl = document.querySelector(".offline-text");
   statusEl.setAttribute("role", "button");
   statusEl.title = "點一下檢查文件更新";
@@ -532,6 +561,7 @@ function initOffline(){
 
 renderToolCategories();
 renderDocTypes();
+showActiveType();
 initSearch();
 renderFooter();
 showAppVersion();

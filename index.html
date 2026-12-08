@@ -13,7 +13,7 @@
 <title>紡織技術服務工具箱</title>
 
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#C81E1E">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="紡織技術服務工具箱">
@@ -62,21 +62,24 @@
   }
 
   /* ---- 頁首 ---- */
+  /* 白色頁首＋最上方一條紅線（v36：彩色只留給工具圖示，畫面焦點較清楚） */
   header{
-    background:linear-gradient(135deg, #D02424 0%, var(--red) 45%, #A81A1A 100%);
-    color:#fff;
-    padding:calc(env(safe-area-inset-top) + 26px) 20px 26px;
+    background:var(--surface);
+    color:var(--ink);
+    border-bottom:1px solid var(--border);
+    box-shadow:inset 0 3px 0 var(--red);
+    padding:calc(env(safe-area-inset-top) + 20px) 20px 18px;
   }
   .header-inner{max-width:720px;margin:0 auto;}
   header .eyebrow{
     margin:0 0 6px;
     font-size:.74rem;font-weight:600;letter-spacing:.04em;
-    color:rgba(255,255,255,.72);
+    color:var(--red);
   }
   header h1{margin:0;font-size:1.45rem;font-weight:800;letter-spacing:.02em;}
   @media (min-width:640px){
-    header{padding:calc(env(safe-area-inset-top) + 34px) 24px 34px;}
-    header h1{font-size:1.75rem;}
+    header{padding:calc(env(safe-area-inset-top) + 26px) 24px 24px;}
+    header h1{font-size:1.6rem;}
   }
 
   .shell{max-width:720px;margin:0 auto;padding:22px 16px 24px;}
@@ -120,9 +123,7 @@
     width:54px;height:54px;flex:0 0 auto;
     border-radius:14px;
     display:flex;align-items:center;justify-content:center;
-    background:var(--accent);
-    background-image:linear-gradient(145deg, rgba(255,255,255,.18), rgba(0,0,0,.10));
-    box-shadow:0 4px 10px -2px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 rgba(255,255,255,.25);
+    background:var(--accent);   /* 扁平純色（v36 拿掉漸層與陰影） */
     color:#fff;font-weight:800;letter-spacing:-0.02em;
     padding:2px 3px;white-space:nowrap;overflow:hidden;
   }
@@ -133,7 +134,7 @@
   .tool-tile .tile-badge{
     position:absolute;top:-7px;right:-12px;
     font-size:.56rem;font-weight:800;letter-spacing:.04em;line-height:1;
-    color:#8A6A12;background:#FBF1D6;border:1.5px solid var(--surface);
+    color:var(--ink-soft);background:var(--surface);border:1px solid #D5D9DE;
     border-radius:999px;padding:3px 6px;
   }
   .tool-tile .tile-content{min-width:0;}
@@ -162,43 +163,33 @@
     .tool-tile:hover .tile-arrow{transform:translateX(3px);color:var(--accent);}
   }
 
-  /* 分類外框：電腦版不顯示外框，只控制標題間距 */
+  /* 分類：控制標題間距 */
   .tool-cat .category-title{margin-top:26px;}
   .tool-cat:first-child .category-title{margin-top:0;}
   .tile-name .name-short{display:none;}
 
-  /* ---- 手機（640px 以下）：App 桌面式版面，一打開就看得到全部工具＋文件搜尋框 ----
-   * 每個分類是一張白色卡片，裡面的工具是「圖示＋下方名稱」；
-   * 4 個工具的分類佔整排，2 個工具的分類兩兩並排 */
+  /* ---- 手機（640px 以下）：四排、一排兩個磚塊（圖示在左、名稱在右），名稱用四字短名稱 ---- */
   @media (max-width:639px){
-    header{padding:calc(env(safe-area-inset-top) + 16px) 18px 16px;}
-    header .eyebrow{margin-bottom:4px;font-size:.66rem;}
-    header h1{font-size:1.28rem;}
-    .shell{padding:14px 14px 20px;}
-    #toolCategories{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-    .tool-cat{
-      background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
-      box-shadow:var(--shadow-sm);padding:11px 4px 10px;min-width:0;
-    }
-    .tool-cat[data-n="4"]{grid-column:1 / -1;}
-    .tool-cat .category-title,
-    .tool-cat:first-child .category-title{margin:0 8px 8px;}
+    header{padding:calc(env(safe-area-inset-top) + 14px) 18px 13px;}
+    header .eyebrow{font-size:.62rem;margin-bottom:2px;}
+    header h1{font-size:1.18rem;}
+    .shell{padding:16px 14px 8px;}
+    .tool-cat .category-title{margin:16px 2px 8px;}
+    .tool-cat:first-child .category-title{margin-top:0;}
     .category-title .zh{font-size:.8rem;color:var(--ink-soft);}
-    .tool-cat .tool-grid{grid-template-columns:repeat(var(--n), 1fr);gap:2px;}
+    .tool-grid{gap:10px;}
     .tool-tile{
-      background:none;border:none;box-shadow:none;border-radius:12px;
-      padding:4px 2px 2px;gap:7px;overflow:visible;
+      flex-direction:row;align-items:center;gap:11px;text-align:left;
+      padding:10px;border-radius:14px;box-shadow:none;overflow:visible;
     }
     .tool-tile::after{display:none;}
-    .tool-tile:active{background:var(--bg);}
-    .tool-tile .tile-icon{width:50px;height:50px;border-radius:14px;--icon-scale:.9;}
-    .tool-tile .tile-name{font-size:.8rem;line-height:1.3;font-weight:700;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+    .tool-tile .tile-icon{width:44px;height:44px;border-radius:12px;--icon-scale:.8;}
+    .tool-tile .tile-content{flex:1;min-width:0;}
+    .tool-tile .tile-name{font-size:.92rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .tile-name .name-full{display:none;}
     .tile-name .name-short{display:inline;}
-    .tool-tile .tile-content{max-width:100%;}
-    .tool-tile .tile-badge{top:-6px;right:-10px;font-size:.5rem;padding:2px 5px;}
+    .tool-tile .tile-badge{top:-6px;right:-8px;font-size:.5rem;padding:2px 5px;}
     .docs-section{margin-top:22px;}
-    .docs-section .category-title{margin-bottom:10px;}
   }
 
   /* ---- 文件資料 ---- */
@@ -235,20 +226,38 @@
     background:#EEF0F2;color:var(--ink-soft);font-size:.8rem;cursor:pointer;display:none;
   }
   .search-box.has-text .search-clear{display:block;}
-  .search-hint{font-size:.76rem;color:var(--ink-soft);margin:0 4px 10px;min-height:1.1em;}
+  .search-hint{font-size:.76rem;color:var(--ink-soft);margin:0 4px 8px;}
+  .search-hint:empty{display:none;}
+  .search-box input{box-shadow:none;}
+
+  /* 分段選擇器：技術手冊／產品 DM／迷你卡，一次展開一類，再點一次收起 */
+  .doc-tabs{display:flex;padding:4px;background:#ECEEF1;border-radius:12px;margin-bottom:10px;}
+  .doc-tab{
+    flex:1;border:none;background:none;border-radius:9px;cursor:pointer;
+    padding:9px 4px;font-size:.84rem;font-weight:700;color:var(--ink-soft);white-space:nowrap;
+    transition:background .15s,color .15s,box-shadow .15s;
+  }
+  .doc-tab .cnt{margin-left:4px;font-size:.74rem;font-weight:600;color:var(--ink-faint);}
+  .doc-tab.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.12);}
+  .doc-tab.active .cnt{color:var(--ink-soft);}
+  .docs-section.searching .doc-tabs{opacity:.45;}
+  /* 平常不顯示各類標頭（由分段選擇器切換）；搜尋時才顯示，讓結果分得出是哪一類 */
+  #docTypes .type-toggle{display:none;}
+  .docs-section.searching #docTypes .type-toggle{display:flex;pointer-events:none;}
+  .docs-section.searching #docTypes .collapsible-chevron{display:none;}
 
   /* 文件資料標題列右側：離線狀態 + 全部下載 */
-  .docs-head{justify-content:space-between;align-items:center;}
-  .offline-bar{display:flex;align-items:center;gap:8px;}
+  /* 頁尾的離線狀態 + 全部下載 */
+  .offline-bar{display:inline-flex;align-items:center;gap:8px;}
   .offline-bar[hidden]{display:none;}
-  .offline-text{display:flex;align-items:center;gap:6px;font-size:.74rem;color:var(--ink-soft);font-weight:700;white-space:nowrap;cursor:pointer;}
+  .offline-text{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;color:var(--ink-soft);font-weight:700;white-space:nowrap;cursor:pointer;}
   .offline-dot{width:7px;height:7px;border-radius:50%;background:var(--ink-faint);flex:0 0 auto;}
   .offline-bar.partial .offline-dot{background:var(--ok);}
   .offline-bar.complete .offline-text{color:var(--ok);}
   .offline-bar.complete .offline-dot{display:none;}
   .offline-btn{
     flex:0 0 auto;border:1px solid var(--red);border-radius:999px;cursor:pointer;
-    background:var(--surface);color:var(--red);font-size:.72rem;font-weight:700;padding:5px 11px;
+    background:var(--surface);color:var(--red);font-size:.7rem;font-weight:700;padding:3px 10px;
     white-space:nowrap;
   }
   .offline-btn:active{background:var(--red-soft);}
@@ -348,18 +357,15 @@
 
   /* ---- 頁尾 ---- */
   footer{
-    max-width:720px;margin:8px auto 0;
-    padding:22px 16px calc(36px + env(safe-area-inset-bottom));
+    max-width:720px;margin:6px auto 0;
+    padding:14px 16px calc(24px + env(safe-area-inset-bottom));
     text-align:center;
-    font-size:.76rem;color:var(--ink-faint);line-height:1.9;
+    font-size:.74rem;color:var(--ink-faint);line-height:1.9;
   }
-  footer .site-link{
-    display:inline-flex;align-items:center;gap:6px;
-    color:var(--ink-soft);text-decoration:none;font-weight:700;font-size:.82rem;
-    padding:7px 14px;border:1px solid var(--border);border-radius:999px;background:var(--surface);
-    margin-bottom:10px;
-  }
-  footer .site-link svg{width:14px;height:14px;}
+  footer .foot-line{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;}
+  footer .foot-sep{color:var(--ink-faint);}
+  footer .offline-bar[hidden] + .foot-sep{display:none;}
+  footer .site-link{color:var(--ink-soft);text-decoration:none;font-weight:700;}
   @media (hover:hover){ footer .site-link:hover{color:var(--red);border-color:#E9C9C9;} }
   /* 測試中的功能：頁尾上方一行文字連結（目前沒有，保留樣式備用） */
   footer .test-link{margin-bottom:12px;font-size:.82rem;}
@@ -382,21 +388,15 @@
 <div class="shell">
   <div id="toolCategories"></div>
 
-  <!-- 文件資料：搜尋框 + 技術手冊／產品 DM／迷你卡 -->
+  <!-- 文件資料：搜尋框 + 分段選擇器（技術手冊／產品 DM／迷你卡）；離線狀態在頁尾 -->
   <div class="docs-section">
-    <div class="category-title docs-head">
-      <span class="zh">文件資料</span>
-      <div class="offline-bar" id="offlineBar" hidden>
-        <span class="offline-text"><span class="offline-dot"></span><span id="offlineStatus"></span></span>
-        <button type="button" class="offline-btn" id="offlineBtn">全部下載</button>
-      </div>
-    </div>
     <div class="search-box" id="searchBox">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       <input type="search" id="docSearch" placeholder="搜尋文件，例如 FC、ERC、Black" autocomplete="off" enterkeyhint="search">
       <button type="button" class="search-clear" id="searchClear" aria-label="清除">✕</button>
     </div>
     <div class="search-hint" id="searchHint"></div>
+    <div class="doc-tabs" id="docTabs" role="tablist"></div>
     <div id="docTypes"></div>
     <div class="no-result" id="noResult">找不到符合的文件</div>
   </div>
