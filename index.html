@@ -476,6 +476,24 @@
     .tool-cat:nth-child(n+3) .category-title{margin-top:18px;}
     .tool-cat .category-title{margin:0 16px 6px;}
   }
+
+  /* ---- v42：電腦大螢幕等比例放大 ----
+   * 筆電（約 1280–1536px 寬）與 22 吋以上螢幕（1920px 寬）實體字差不多大，
+   * 但大螢幕上內容只佔中間一小塊、看起來特別小。1024px 以上改成：
+   * 字級隨寬度放大（1280px≈18px、1920px≈21px），內容寬度、圖示、Logo 都用 rem 跟著等比例放大，
+   * 讓各種螢幕上「內容佔畫面的比例」接近一致。手機、平板不受影響。 */
+  @media (min-width:1024px){
+    :root{font-size:clamp(17px, 11.7px + 0.48vw, 21px);}
+    .header-inner,.shell,footer{max-width:64rem;}
+    header .brand-logo{height:2.9rem;}
+    .row-icon{width:1.95rem;height:1.95rem;border-radius:.5rem;}
+    .row-icon svg{width:1.2rem;height:1.2rem;}
+    .tool-row{min-height:2.75rem;padding:.35rem .8rem;gap:.7rem;}
+    .tool-row + .tool-row::before{left:3.45rem;}
+    .tool-list{border-radius:.8rem;}
+    .search-box input{font-size:.92rem;padding:.8rem 2.5rem .8rem 2.5rem;}
+    .search-box svg{width:1.05rem;height:1.05rem;left:.85rem;}
+  }
 </style>
 </head>
 <body>
