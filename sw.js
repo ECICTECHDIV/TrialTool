@@ -19,7 +19,7 @@
 // DOCS_CACHE 的名稱不要改，改了大家存好的文件會全部要重新下載。
 // ============================================================
 
-const CACHE_NAME = "toolbox-cache-v42";
+const CACHE_NAME = "toolbox-cache-v43";
 const DOCS_CACHE = "toolbox-docs";
 
 const CORE_URLS = [
@@ -78,13 +78,16 @@ self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
 
-// 啟用：清掉舊版的程式快取（文件快取 DOCS_CACHE 保留），並立刻接管
+// 啟用：只清掉「工具箱自己」的舊版程式快取（toolbox-cache- 開頭），並立刻接管。
+// 注意：ecictechdiv.github.io 底下所有工具（浸染試染、CPB、能耗、技服資料庫、大師之路）共用同一個快取空間，
+// 不能用「名稱不等於自己就刪」的寫法，否則會把別的工具的離線檔、或工具箱的 PDF（toolbox-docs）一起刪掉。
+// （v43 前各工具都是這樣寫，更新任何一個工具後，工具箱的 PDF 就被清空要重新下載。）
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME && key !== DOCS_CACHE)
+          .filter((key) => key.startsWith("toolbox-cache-") && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
